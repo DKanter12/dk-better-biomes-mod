@@ -1,0 +1,10 @@
+{
+  "type": "betterbiomes:grass_block_patch",
+  "config": {
+    "state": {
+      "Name": "betterbiomes:dry_grass_block"
+    },
+    "radius": 2,
+    "chance": 0.8
+  }
+}

@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "betterbiomes",
+	"version": "${version}",
+	"name": "Better Biomes",
+	"description": "Vanilla-friendly biome improvements: new grass variants, wildflowers, improved oak trees with apples, fallen logs and more for plains and oak forests.",
+	"authors": [
+		"DK"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/betterbiomes/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.dk.betterbiomes.BetterBiomesMod"
+		],
+		"client": [
+			"com.dk.betterbiomes.client.BetterBiomesClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
+	}
+}

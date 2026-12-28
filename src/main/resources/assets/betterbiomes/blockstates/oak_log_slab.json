@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "betterbiomes:block/oak_log_slab"
+    },
+    "type=top": {
+      "model": "betterbiomes:block/oak_log_slab_top"
+    },
+    "type=double": {
+      "model": "betterbiomes:block/oak_log_slab_double"
+    }
+  }
+}

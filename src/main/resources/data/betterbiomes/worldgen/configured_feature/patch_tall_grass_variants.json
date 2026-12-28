@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "post_place_step": 0,
+    "tries": 32,
+    "xz_spread": 7,
+    "y_spread": 3,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "data": {
+                  "Name": "betterbiomes:lush_tall_grass"
+                },
+                "weight": 45
+              },
+              {
+                "data": {
+                  "Name": "betterbiomes:wild_tall_grass"
+                },
+                "weight": 30
+              },
+              {
+                "data": {
+                  "Name": "betterbiomes:bushy_tall_grass"
+                },
+                "weight": 25
+              }
+            ]
+          }
+        }
+      },
+      "placement": []
+    }
+  }
+}

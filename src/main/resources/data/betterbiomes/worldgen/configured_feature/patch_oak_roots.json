@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "betterbiomes:oak_roots"
+            }
+          }
+        }
+      },
+      "placement": []
+    },
+    "tries": 10,
+    "xz_spread": 5,
+    "y_spread": 2
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "betterbiomes:lush_tall_grass",
+    "betterbiomes:bushy_tall_grass",
+    "betterbiomes:wild_tall_grass"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "betterbiomes:lush_grass_block",
+    "betterbiomes:dry_grass_block",
+    "betterbiomes:mossy_grass_block"
+  ]
+}

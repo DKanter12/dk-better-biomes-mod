@@ -1,0 +1,19 @@
+{
+  "block.betterbiomes.lush_grass_block": "Lush Grass Block",
+  "block.betterbiomes.dry_grass_block": "Dry Grass Block",
+  "block.betterbiomes.mossy_grass_block": "Mossy Grass Block",
+  "block.betterbiomes.lush_tall_grass": "Lush Tall Grass",
+  "block.betterbiomes.bushy_tall_grass": "Bushy Tall Grass",
+  "block.betterbiomes.wild_tall_grass": "Wild Tall Grass",
+  "block.betterbiomes.pink_lupine": "Pink Lupine",
+  "block.betterbiomes.violet_lupine": "Violet Lupine",
+  "block.betterbiomes.wheat_sheaf": "Wheat Sheaf",
+  "block.betterbiomes.oak_roots": "Oak Roots",
+  "block.betterbiomes.pink_flower_carpet": "Pink Flower Carpet",
+  "block.betterbiomes.white_flower_carpet": "White Flower Carpet",
+  "block.betterbiomes.fallen_oak_log": "Fallen Oak Log",
+  "block.betterbiomes.fallen_oak_log_leafy": "Overgrown Fallen Oak Log",
+  "block.betterbiomes.oak_log_slab": "Oak Log Slab",
+  "block.betterbiomes.apple_oak_leaves": "Apple Oak Leaves",
+  "itemGroup.betterbiomes.tab": "Better Biomes"
+}

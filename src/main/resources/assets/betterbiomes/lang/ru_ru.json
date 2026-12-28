@@ -1,0 +1,19 @@
+{
+  "block.betterbiomes.lush_grass_block": "Сочный травяной блок",
+  "block.betterbiomes.dry_grass_block": "Сухой травяной блок",
+  "block.betterbiomes.mossy_grass_block": "Мшистый травяной блок",
+  "block.betterbiomes.lush_tall_grass": "Сочная высокая трава",
+  "block.betterbiomes.bushy_tall_grass": "Пышная высокая трава",
+  "block.betterbiomes.wild_tall_grass": "Дикая высокая трава",
+  "block.betterbiomes.pink_lupine": "Розовый люпин",
+  "block.betterbiomes.violet_lupine": "Фиолетовый люпин",
+  "block.betterbiomes.wheat_sheaf": "Сноп пшеницы",
+  "block.betterbiomes.oak_roots": "Дубовые корни",
+  "block.betterbiomes.pink_flower_carpet": "Розовый цветочный ковёр",
+  "block.betterbiomes.white_flower_carpet": "Белый цветочный ковёр",
+  "block.betterbiomes.fallen_oak_log": "Упавшее дубовое бревно",
+  "block.betterbiomes.fallen_oak_log_leafy": "Заросшее упавшее бревно",
+  "block.betterbiomes.oak_log_slab": "Плита из дубового бревна",
+  "block.betterbiomes.apple_oak_leaves": "Дубовая листва с яблоками",
+  "itemGroup.betterbiomes.tab": "Лучшие биомы"
+}

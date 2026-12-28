@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "betterbiomes:block/fallen_oak_log"
+    },
+    "axis=z": {
+      "model": "betterbiomes:block/fallen_oak_log",
+      "y": 90
+    }
+  }
+}

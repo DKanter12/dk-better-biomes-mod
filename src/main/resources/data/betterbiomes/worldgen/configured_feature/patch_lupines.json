@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "data": {
+                  "Name": "betterbiomes:pink_lupine"
+                },
+                "weight": 70
+              },
+              {
+                "data": {
+                  "Name": "betterbiomes:violet_lupine"
+                },
+                "weight": 30
+              }
+            ]
+          }
+        }
+      },
+      "placement": []
+    },
+    "tries": 10,
+    "xz_spread": 6,
+    "y_spread": 2
+  }
+}

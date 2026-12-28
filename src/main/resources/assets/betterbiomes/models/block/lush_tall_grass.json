@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/tinted_cross",
+  "textures": {
+    "cross": "betterbiomes:block/lush_tall_grass"
+  }
+}
