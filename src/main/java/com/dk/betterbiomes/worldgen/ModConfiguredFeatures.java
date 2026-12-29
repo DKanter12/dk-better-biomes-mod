@@ -78,8 +78,8 @@ import java.util.List;
  *         "foliage_provider": {
  *             "type": "minecraft:weighted_state_provider",
  *             "entries": [
- *                 { "weight": 90, "data": { "Name": "minecraft:oak_leaves" } },
- *                 { "weight": 10, "data": { "Name": "betterbiomes:apple_oak_leaves" } }
+ *                 { "weight": 96, "data": { "Name": "minecraft:oak_leaves", "Properties": { "distance": "7", "persistent": "true" } } },
+ *                 { "weight": 4, "data": { "Name": "betterbiomes:apple_oak_leaves" } }
  *             ]
  *         },
  *         "foliage_placer": { "type": "betterbiomes:wide_crown", "radius": 3 },
@@ -382,8 +382,9 @@ public class ModConfiguredFeatures {
                                                        net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer trunkPlacer,
                                                        int crownRadius,
                                                        TwoLayersFeatureSize minimumSize) {
-        // Обычная листва ставится persistent=true (не осыпается после рубки),
-        // яблочная — обычная (osыпается при удалении ствола и роняет яблоки).
+        // Обычная листва ставится persistent=true (не осыпается никогда; distance для неё —
+        // косметика), яблочная — Name-only (осыпается по ванильному правилу при удалении ствола
+        // и роняет яблоки). Тот же расклад обязан быть в JSON CF (1:1).
         WeightedStateProvider foliageProvider = new WeightedStateProvider(
                 SimpleWeightedRandomList.<BlockState>builder()
                         .add(persistentOakLeaves(), plainLeavesWeight)
@@ -401,7 +402,10 @@ public class ModConfiguredFeatures {
     }
 
     private static BlockState persistentOakLeaves() {
+        // Побайтово как в JSON CF: distance=7 (для persistent — косметика, TreeFeature всё
+        // равно пересчитает distance), persistent=true, waterlogged=false по умолчанию.
         return Blocks.OAK_LEAVES.defaultBlockState()
+                .setValue(BlockStateProperties.DISTANCE, 7)
                 .setValue(BlockStateProperties.PERSISTENT, true);
     }
 

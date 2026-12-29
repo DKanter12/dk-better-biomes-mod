@@ -6,6 +6,10 @@
 3. Считает presence всех блоков мода.
 4. Проверяет деревья: колонны дубовых брёвен >=4 не должны стоять ближе 3 блоков
    друг к другу (то есть деревья не спавнятся друг на друге).
+5. Метрика «ЛЫСЫЕ СТВОЛЫ»: колонна oak_log run>=4, у которой в радиусе 2 (XZ) над
+   верхушкой (top+0..2) нет ни oak_leaves, ни apple_oak_leaves — лысый ствол. Цель: 0.
+   Скелеты построек (деревни/кораблекрушения: лестницы, доски, заборы, люки рядом с
+   «верхушкой», горизонтальные брёвна в колонне, высота >9) из метрики исключаются.
 
 Использование: python tools/world_scan.py [radius] [out.png]
 """
@@ -371,6 +375,10 @@ def main():
     hanging = []             # (x, z, y, name, below) — наши растения без почвенной опоры
     bombs = collections.Counter()  # листва distance=7 & !persistent — опадёт на тиках
     stumps_raw = []          # (x, z, len) — вертикальные колонны oak_log 1-2 на земле
+    leaf_ys = {}             # (x,z) -> список Y всех лиственных блоков (для метрики лысых стволов)
+    target_leaves = collections.Counter()  # presence листвы в целевых биомах
+    yrun_best = {}           # (x,z) -> (len, top) лучший вертикальный прогон oak_log axis=y
+    struct_ys = {}           # (x,z) -> список Y деревянных деталей построек (лестницы/доски/заборы/люки)
 
     def is_target(bi):
         return bool(bi) and ('plains' in bi or 'forest' in bi)
@@ -423,6 +431,8 @@ def main():
                     prev = None          # (wy, name) предыдущая ячейка того же столбца
                     srun = 0             # вертикальный прогон oak_log (кандидат в пеньки)
                     srun_below = None
+                    yrun = yrun_b = 0    # прогон ТОЛЬКО oak_log с axis=y (настоящий ствол)
+                    yrun_t = -1
                     for sec in sections:
                         sy = sec.get('Y', 0)
                         if prev is not None and sy * 16 != prev[0] + 1:
@@ -445,10 +455,18 @@ def main():
                             if n in PLANTS and contiguous and prev[1] not in GROUND:
                                 hanging.append((wx, wz, wy, n, prev[1]))
                             # «бомбы замедленного действия»: опадающая листва distance=7
-                            if n in LEAF_BLOCKS and props:
-                                if (str(props.get('persistent', 'false')) != 'true'
+                            if n in LEAF_BLOCKS:
+                                leaf_ys.setdefault((wx, wz), []).append(wy)
+                                if tgt:
+                                    target_leaves[n] += 1
+                                if props and (str(props.get('persistent', 'false')) != 'true'
                                         and str(props.get('distance', '')) == '7'):
                                     bombs[n] += 1
+                            # деревянные детали построек (деревни/корабли) — маркер «не дерево»
+                            if n.startswith('minecraft:') and any(
+                                    p in n for p in ('_stairs', '_planks', '_fence',
+                                                     '_trapdoor', '_slab', '_door')):
+                                struct_ys.setdefault((wx, wz), []).append(wy)
                             if n == 'minecraft:oak_log':
                                 if srun == 0:
                                     srun_below = prev[1] if contiguous else None
@@ -457,16 +475,26 @@ def main():
                                 if run > best:
                                     best = run
                                     best_y = wy
+                                if str((props or {}).get('axis', 'y')) == 'y':
+                                    yrun += 1
+                                    if yrun > yrun_b:
+                                        yrun_b = yrun
+                                        yrun_t = wy
+                                else:
+                                    yrun = 0
                             else:
                                 if 1 <= srun <= 2 and n == 'minecraft:air' \
                                         and srun_below in GROUND:
                                     stumps_raw.append((wx, wz, srun))
                                 srun = 0
                                 run = 0
+                                yrun = 0
                             prev = (wy, n)
                     if best >= 4:
                         log_columns.append((wx, wz))
                         log_cols_y[(wx, wz)] = (best, best_y, best_y - best + 1)
+                    if yrun_b >= 4:
+                        yrun_best[(wx, wz)] = (yrun_b, yrun_t)
                     # верхний Y лучшего ствола: спускаемся вниз от верха колонки
                     if tgt and top and top[0] == 'minecraft:oak_leaves':
                         #Potential bush: считаем листовой прогон сверху вниз
@@ -539,6 +567,52 @@ def main():
           % (len(bush_candidates), len(bushes), len(bushes_plains), len(bushes) * per1000))
     print('  пеньки (вертик. oak_log 1-2 на земле, вне стволов): %d  (~%.2f/1000 cols)'
           % (len(stumps), len(stumps) * per1000))
+    # --- «ЛЫСЫЕ СТВОЛЫ»: вертикальный ствол из oak_log axis=y длиной 4..9 (наши деревья:
+    # straight 4-7, giant 6-9), над верхушкой которого (top..top+2, радиус 2 по XZ) нет ни
+    # одной ячейки oak_leaves / apple_oak_leaves. Столбы с горизонтальными брёвнами внутри,
+    # высотой >=10 и/или с деревянными деталями построек рядом — скелеты деревень/кораблей,
+    # они считаются отдельно. Цель по «нашим» лысым: 0. ---
+    bald, bald_struct = [], 0
+    for (x, z), (ln, t) in sorted(yrun_best.items()):
+        crown = False
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                ys = leaf_ys.get((x + dx, z + dz))
+                if ys and any(t <= y <= t + 2 for y in ys):
+                    crown = True
+                    break
+            if crown:
+                break
+        if crown:
+            continue
+        if ln > 9:
+            bald_struct += 1
+            continue
+        struct = False
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                ys = struct_ys.get((x + dx, z + dz))
+                if ys and any(t - 3 <= y <= t + 3 for y in ys):
+                    struct = True
+                    break
+            if struct:
+                break
+        if struct:
+            bald_struct += 1
+            continue
+        bald.append((x, z, t, ln, col_biomes.get((x, z), '?').split(':')[-1]))
+    print('  ЛЫСЫЕ СТВОЛЫ (наши деревья: axis-y run 4..9, над верхушкой нет листвы): %d  (цель 0)'
+          % len(bald))
+    for s in bald[:8]:
+        print('    ', s)
+    print('  похожего мусора построек (скелеты деревень/кораблей) отфильтровано: %d' % bald_struct)
+    print('  leaf presence: oak_leaves=%d, apple_oak_leaves=%d блоков, leaf-колонок=%d; '
+          'target(plains/forest): oak=%d, apple=%d'
+          % (counts_abs.get('minecraft:oak_leaves', 0),
+             counts_abs.get('betterbiomes:apple_oak_leaves', 0),
+             len(leaf_ys),
+             target_leaves.get('minecraft:oak_leaves', 0),
+             target_leaves.get('betterbiomes:apple_oak_leaves', 0)))
     print('  presence: fallen_oak_log=%d, fallen_oak_log_leafy=%d, oak_log_slab=%d,'
           ' oak_roots=%d, apple_oak_leaves=%d'
           % (counts_abs.get('betterbiomes:fallen_oak_log', 0),
