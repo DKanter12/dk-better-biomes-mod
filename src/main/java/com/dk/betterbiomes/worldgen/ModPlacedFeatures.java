@@ -169,13 +169,13 @@ public class ModPlacedFeatures {
             ModConfiguredFeatures.APPLE_OAK,
             treePlacementClearance(PlacementUtils.countExtra(3, 0.2F, 1)));
 
-    /** Hero tree of the plains: ~4 great apple oak attempts per chunk, wide clearance. */
+    /** Hero tree of the plains: ~8 great apple oak attempts per chunk, wide clearance. */
     public static final Holder<PlacedFeature> TREES_GREAT_PLAINS = placed(
-            ModConfiguredFeatures.GREAT_APPLE_OAK, greatTreePlacement(4));
+            ModConfiguredFeatures.GREAT_APPLE_OAK, greatTreePlacement(8));
 
-    /** Hero tree of the forest: ~8 great oak attempts per chunk (роща giants). */
+    /** Hero tree of the forest: ~14 great oak attempts per chunk (роща giants). */
     public static final Holder<PlacedFeature> TREES_GREAT_FOREST = placed(
-            ModConfiguredFeatures.GREAT_OAK, greatTreePlacement(8));
+            ModConfiguredFeatures.GREAT_OAK, greatTreePlacement(14));
 
     public static final Holder<PlacedFeature> FALLEN_LOGS_PLAINS = placed(
             ModConfiguredFeatures.FALLEN_OAK_LOG, fallenLogsPlacement(5));
@@ -212,9 +212,9 @@ public class ModPlacedFeatures {
     /**
      * Placement для hero-деревьев (2x2 ствол, крона радиуса 4): несколько попыток на чанк
      * вместо rarity (in-square даёт разброс, а vanilla canFit сам не ставит стволы вплотную),
-     * зазор {@code tree_clearance(radius 1, low 5, core 1, total 11)}:
-     * нижняя лента проверяет только колонки стволов/рельеф вокруг будущих 2x2 ног,
-     * выше — чистый коридор 3x3 под крону, иначе в лесу attempts почти всегда падали.
+     * зазор {@code tree_clearance(radius 2, low 8, core 2, total 11)}: весь коридор
+     * 5x5 на 11 блоков — чужие стволы (включая свесы с уступов) не пропускаем, листва
+     * свободна, иначе в лесу attempts почти всегда падали.
      */
     private static List<PlacementModifier> greatTreePlacement(int count) {
         return List.of(
@@ -222,7 +222,7 @@ public class ModPlacedFeatures {
                 InSquarePlacement.spread(),
                 SurfaceWaterDepthFilter.forMaxDepth(0),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR),
-                new TreeClearancePlacement(1, 5, 1, 11),
+                new TreeClearancePlacement(2, 8, 2, 11),
                 BiomeFilter.biome());
     }
 

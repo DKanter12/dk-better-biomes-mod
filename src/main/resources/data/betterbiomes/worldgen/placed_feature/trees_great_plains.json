@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 4
+      "count": 8
     },
     {
       "type": "minecraft:in_square"
@@ -18,9 +18,9 @@
     },
     {
       "type": "betterbiomes:tree_clearance",
-      "radius": 1,
-      "low_height": 5,
-      "core_radius": 1,
+      "radius": 2,
+      "low_height": 8,
+      "core_radius": 2,
       "total_height": 11
     },
     {

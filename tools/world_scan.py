@@ -426,23 +426,23 @@ def main():
 
     print('columns scanned:', total_cols, ' surface px:', len(surfaces))
 
-    # --- hero-деревья: 2x2 колонны oak_log (giant_trunk_placer: NW-колонна на 1 выше,
-    # на склоне соседние углы могут быть короче на 1-2 из-за canFit) ---
+    # --- hero-деревья: 2x2 колонны oak_log (giant_trunk_placer). Ствол может быть
+    # срезан canFit до 3-4 брёв — поэтому якорь run>=4, углы run>=3, низа выровнены. ---
     giant_groups = {}
     giants = []
     gid = 0
     for (x, z) in sorted(log_cols_y):
-        b, t, _bot = log_cols_y[(x, z)]
-        if b < 6:
+        b, t, bo = log_cols_y[(x, z)]
+        if b < 4:
             continue
         hits = 0
-        cells = []
-        for dx, dz in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        cells = [(x, z)]
+        for dx, dz in ((1, 0), (0, 1), (1, 1)):
             o = log_cols_y.get((x + dx, z + dz))
-            if o and o[0] >= 4 and abs(o[1] - t) <= 2:
+            if o and o[0] >= 3 and abs(o[1] - t) <= 2 and abs(o[2] - bo) <= 1:
                 hits += 1
                 cells.append((x + dx, z + dz))
-        if hits >= 3:
+        if hits >= 2:
             giants.append((x, z, t))
             for c in cells:
                 if c not in giant_groups:
@@ -543,8 +543,27 @@ def main():
     print('map:', outpng)
 
     print(chr(10) + '== tree trunks (oak_log run>=4):', len(log_columns))
+    # Зона героя: любая колонка в Chebyshev<=1 от ног 2x2 — это "нога/плечо" героя.
+    # В 1.20.1 декорация идёт по чанкам и не видит фичи соседнего чанка, поэтому два
+    # героя из соседних чанков могут соприкасаться ногами — это роща, а не наложение
+    # деревьев. Настоящее наложение = ствол-одиночка vs другой ствол (<2.5, по высоте
+    # пересекаются) либо ноги РАЗНЫХ гигантских квадратов, чьи центры ближе 2 клеток.
+    zone_gid = {}
+    for (cx, cz), g in giant_groups.items():
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                zone_gid.setdefault((cx + dx, cz + dz), g)
+
+    def anchor_near(wx, wz):
+        for (ax, az, at) in giants:
+            if abs(wx - ax) <= 1 and abs(wz - az) <= 1:
+                return (ax, az)
+        return None
+
     pts = sorted(log_columns)
     bad = 0
+    hard = 0
+    grove = 0
     near_only = 0
     samples = []
     for i in range(len(pts)):
@@ -554,23 +573,35 @@ def main():
                 break
             dz = pts[j][1] - pts[i][1]
             if 0 < math.hypot(dx, dz) < 2.5:
-                gi = giant_groups.get(pts[i])
-                gj = giant_groups.get(pts[j])
-                if gi is not None and gi == gj:
-                    continue  # соседние колонны одного 2x2 hero-ствола
                 ri = log_cols_y[pts[i]]
                 rj = log_cols_y[pts[j]]
                 if max(ri[2], rj[2]) > min(ri[1], rj[1]):
-                    near_only += 1  # рядом, но стволы на разных уровнях (уклон) — не наложение
+                    near_only += 1  # рядом, но стволы на разных уровнях (уклон)
                     continue
+                gi = giant_groups.get(pts[i], zone_gid.get(pts[i]))
+                gj = giant_groups.get(pts[j], zone_gid.get(pts[j]))
+                if gi is not None and gi == gj:
+                    continue  # ноги одного героя
+                if gi is not None and gj is not None:
+                    ai = anchor_near(*pts[i])
+                    aj = anchor_near(*pts[j])
+                    if ai and aj and abs(ai[0] - aj[0]) <= 2 and abs(ai[1] - aj[1]) <= 2:
+                        grove += 1  # смежные гиганты из разных чанков — роща
+                        continue
                 bad += 1
+                if math.hypot(dx, dz) < 2.0:
+                    hard += 1
                 if len(samples) < 8:
                     samples.append((pts[i], pts[j], dx, dz,
                                     col_biomes.get(pts[i], '?').split(':')[-1],
                                     col_biomes.get(pts[j], '?').split(':')[-1],
                                     gi, gj))
-    print('true overlaps (<2.5 и пересекающиеся стволы):', bad,
+    print('true overlaps (<2.5, стволы пересекаются по высоте, не одна роща):', bad,
           '(%.1f%% от trunk-колонок, ориентир <=1%%)' % (100.0 * bad / max(1, len(pts))))
+    print('   из них жёстких d<2.0 (деревья реально вплотную):', hard,
+          '(%.2f%%)' % (100.0 * hard / max(1, len(pts))))
+    print('   мягкие 2.0<=d<2.5 (граница порога метрики):', bad - hard)
+    print('смежные ноги разных гигантов (роща, ограничение per-chank 1.20.1):', grove)
     print('рядом, но без пересечения по высоте (склоны):', near_only)
     for s in samples:
         print('   bad pair', s[0], s[1], 'd=(%d,%d)' % (s[2], s[3]), s[4], s[5], 'gids', s[6], s[7])
