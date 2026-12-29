@@ -1,9 +1,9 @@
 {
-  "feature": "betterbiomes:patch_tall_grass_variants",
+  "feature": "betterbiomes:patch_dandelion",
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 6
+      "count": 1
     },
     {
       "type": "minecraft:in_square"

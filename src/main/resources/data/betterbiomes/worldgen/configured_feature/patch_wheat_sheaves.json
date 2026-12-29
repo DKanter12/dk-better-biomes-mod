@@ -15,8 +15,8 @@
       },
       "placement": []
     },
-    "tries": 6,
-    "xz_spread": 4,
+    "tries": 9,
+    "xz_spread": 2,
     "y_spread": 1
   }
 }

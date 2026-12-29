@@ -33,23 +33,39 @@ public class ModBiomeModifications {
         add(Biomes.PLAINS, ModPlacedFeatures.GRASS_PATCH_LUSH_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.GRASS_PATCH_DRY_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.GRASS_PATCH_MOSSY_KEY);
-        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_TALL_GRASS_VARIANTS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_TALL_GRASS_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_LUPINES_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_FLOWER_CARPETS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_WHEAT_SHEAVES_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_POPPY_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_CORNFLOWER_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_DANDELION_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_OXEYE_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_ALLIUM_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_TULIPS_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.BUSH_OAK_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.TREES_IMPROVED_OAK_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.TREES_GREAT_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.FALLEN_LOGS_PLAINS_KEY);
     }
 
     private static void addForestFeatures() {
         add(Biomes.FOREST, ModPlacedFeatures.GRASS_PATCH_LUSH_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.GRASS_PATCH_MOSSY_KEY);
-        add(Biomes.FOREST, ModPlacedFeatures.PATCH_TALL_GRASS_VARIANTS_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_TALL_GRASS_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_LUPINES_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_FLOWER_CARPETS_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_OAK_ROOTS_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_POPPY_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_CORNFLOWER_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_DANDELION_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_OXEYE_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_ALLIUM_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_SHRUBS_FLOWERS_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.BUSH_OAK_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.TREES_IMPROVED_OAK_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.TREES_APPLE_OAK_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.TREES_GREAT_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.FALLEN_LOGS_FOREST_KEY);
     }
 

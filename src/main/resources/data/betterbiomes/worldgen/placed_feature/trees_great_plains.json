@@ -1,0 +1,30 @@
+{
+  "feature": "betterbiomes:great_apple_oak",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 8
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:surface_water_depth_filter",
+      "max_water_depth": 0
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR"
+    },
+    {
+      "type": "betterbiomes:tree_clearance",
+      "radius": 3,
+      "low_height": 7,
+      "core_radius": 1,
+      "total_height": 12
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
