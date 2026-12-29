@@ -52,9 +52,12 @@ public class TreeClearancePlacement extends PlacementModifier {
         this.totalHeight = totalHeight;
     }
 
-    /** Стандартная проверка для деревьев: широкий зазор внизу (крона R=3), узкий на высоте ствола. */
+    /**
+     * Стандартная проверка для деревьев: широкий зазор внизу (крона R=3 + юбка), узкий на высоте
+     * ствола. Волна 4: (2,6,1,10) вместо (2,5,1,9) — «менее кучно», плотнее к чужим стволам.
+     */
     public static TreeClearancePlacement tree() {
-        return new TreeClearancePlacement(2, 5, 1, 9);
+        return new TreeClearancePlacement(2, 6, 1, 10);
     }
 
     /** Лёгкая проверка для лежащих брёвен: достаточно чистых 3x3 на 2 блока в height. */

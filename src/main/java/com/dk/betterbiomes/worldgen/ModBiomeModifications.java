@@ -48,6 +48,8 @@ public class ModBiomeModifications {
         add(Biomes.PLAINS, ModPlacedFeatures.TREES_IMPROVED_OAK_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.TREES_GREAT_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.FALLEN_LOGS_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.LOGS_DEBRIS_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.STUMP_PLAINS_KEY);
     }
 
     private static void addForestFeatures() {
@@ -55,7 +57,7 @@ public class ModBiomeModifications {
         add(Biomes.FOREST, ModPlacedFeatures.GRASS_PATCH_MOSSY_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_TALL_GRASS_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_LUPINES_KEY);
-        add(Biomes.FOREST, ModPlacedFeatures.PATCH_FLOWER_CARPETS_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_FLOWER_CARPETS_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_OAK_ROOTS_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_POPPY_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_CORNFLOWER_FOREST_KEY);
@@ -68,6 +70,8 @@ public class ModBiomeModifications {
         add(Biomes.FOREST, ModPlacedFeatures.TREES_APPLE_OAK_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.TREES_GREAT_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.FALLEN_LOGS_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.LOGS_DEBRIS_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.STUMP_FOREST_KEY);
     }
 
     /**

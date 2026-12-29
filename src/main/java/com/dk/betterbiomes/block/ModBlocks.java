@@ -1,6 +1,7 @@
 package com.dk.betterbiomes.block;
 
 import com.dk.betterbiomes.BetterBiomesMod;
+import com.dk.betterbiomes.block.custom.AppleOakLeavesBlock;
 import com.dk.betterbiomes.block.custom.FallenLogBlock;
 import com.dk.betterbiomes.block.custom.FlowerCarpetBlock;
 import com.dk.betterbiomes.block.custom.GroundPlantBlock;
@@ -9,7 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TallGrassBlock;
@@ -61,7 +61,7 @@ public class ModBlocks {
 
     // --- Листва с яблоками ---
     public static final Block APPLE_OAK_LEAVES = registerBlock("apple_oak_leaves",
-            new LeavesBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F)
+            new AppleOakLeavesBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F)
                     .sound(SoundType.GRASS).noOcclusion()
                     .isSuffocating((state, level, pos) -> false)
                     .isViewBlocking((state, level, pos) -> false)));

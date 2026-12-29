@@ -1,0 +1,11 @@
+{
+  "type": "betterbiomes:fallen_log",
+  "config": {
+    "min_length": 1,
+    "max_length": 2,
+    "leafy_chance": 0.3,
+    "slab_chance": 0.2,
+    "roots_chance": 0.3,
+    "single_log_mode": 0.35
+  }
+}

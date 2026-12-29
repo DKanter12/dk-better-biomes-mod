@@ -10,9 +10,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.valueproviders.BiasedToBottomInt;
-import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,7 +52,8 @@ import java.util.List;
  * <ul>
  *     <li>registers the mod's custom {@link Feature} types in the <i>static</i>
  *     {@code BuiltInRegistries.FEATURE} registry (this works from code in 1.20.1):
- *     {@code betterbiomes:grass_block_patch} and {@code betterbiomes:fallen_log};</li>
+ *     {@code betterbiomes:grass_block_patch}, {@code betterbiomes:fallen_log},
+ *     {@code betterbiomes:oak_bush} and {@code betterbiomes:stump_oak};</li>
  *     <li>builds every configured feature in code as an in-memory {@link Holder} (direct holder)
  *     and exposes the {@link ResourceKey}s that the datapack JSON entries must use.</li>
  * </ul>
@@ -65,7 +66,7 @@ import java.util.List;
  * {@code patch_flower_carpets}, {@code patch_wheat_sheaves}, {@code patch_oak_roots},
  * {@code patch_poppy}, {@code patch_cornflower}, {@code patch_dandelion}, {@code patch_oxeye},
  * {@code patch_allium}, {@code patch_tulips}, {@code patch_shrubs_flowers}, {@code bush_oak},
- * {@code patch_river_reeds}, {@code patch_lily_pads}.
+ * {@code log_debris}, {@code stump_oak}, {@code patch_river_reeds}, {@code patch_lily_pads}.
  * The in-code definitions below are the canonical source for their contents, e.g. the improved
  * oak JSON:
  * <pre>{@code
@@ -105,6 +106,16 @@ public class ModConfiguredFeatures {
             new ResourceLocation("betterbiomes", "fallen_log"),
             FallenLogFeature.INSTANCE);
 
+    public static final OakBushFeature OAK_BUSH_FEATURE = Registry.register(
+            BuiltInRegistries.FEATURE,
+            new ResourceLocation("betterbiomes", "oak_bush"),
+            OakBushFeature.INSTANCE);
+
+    public static final StumpFeature STUMP_FEATURE = Registry.register(
+            BuiltInRegistries.FEATURE,
+            new ResourceLocation("betterbiomes", "stump_oak"),
+            StumpFeature.INSTANCE);
+
     // ---------------------------------------------------------------------
     // Registry keys (ids of the datapack JSON entries)
     // ---------------------------------------------------------------------
@@ -117,6 +128,8 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> GRASS_PATCH_DRY_KEY = configuredKey("grass_patch_dry");
     public static final ResourceKey<ConfiguredFeature<?, ?>> GRASS_PATCH_MOSSY_KEY = configuredKey("grass_patch_mossy");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_OAK_LOG_KEY = configuredKey("fallen_oak_log");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> LOG_DEBRIS_KEY = configuredKey("log_debris");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> STUMP_OAK_KEY = configuredKey("stump_oak");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_TALL_GRASS_VARIANTS_KEY = configuredKey("patch_tall_grass_variants");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_LUPINES_KEY = configuredKey("patch_lupines");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_FLOWER_CARPETS_KEY = configuredKey("patch_flower_carpets");
@@ -144,6 +157,18 @@ public class ModConfiguredFeatures {
     private static final PlacementModifier ONLY_IN_AIR =
             BlockPredicateFilter.forPredicate(ONLY_IN_AIR_PREDICATE);
 
+    /**
+     * Растение не должно стоять на листве или бревне (чужая крона, упавший ствол):
+     * опора снизу — не тег {@code minecraft:leaves} и не {@code minecraft:logs}.
+     */
+    private static final BlockPredicate NOT_ON_TREE_PREDICATE = BlockPredicate.allOf(
+            BlockPredicate.not(BlockPredicate.matchesTag(new BlockPos(0, -1, 0), BlockTags.LEAVES)),
+            BlockPredicate.not(BlockPredicate.matchesTag(new BlockPos(0, -1, 0), BlockTags.LOGS)));
+
+    /** Inline-фильтр всех наших травянистых patches: воздух в точке + твёрдая почва под ней. */
+    private static final PlacementModifier ONLY_IN_AIR_ON_GROUND =
+            BlockPredicateFilter.forPredicate(BlockPredicate.allOf(ONLY_IN_AIR_PREDICATE, NOT_ON_TREE_PREDICATE));
+
     /** Improved oak: 4-6 block trunk, wide crown, 4% apple leaves, 2% beehive. */
     public static final Holder<ConfiguredFeature<?, ?>> IMPROVED_OAK = Holder.direct(
             new ConfiguredFeature<>(Feature.TREE, oakConfiguration(4, 2, 96, 4, 0.02F)));
@@ -170,46 +195,61 @@ public class ModConfiguredFeatures {
     public static final Holder<ConfiguredFeature<?, ?>> GRASS_PATCH_MOSSY =
             grassPatch(ModBlocks.MOSSY_GRASS_BLOCK, 2, 0.7F);
 
+    /** Упавший ствол 3-5 сегментов (историческое поведение — пустой конфиг). */
     public static final Holder<ConfiguredFeature<?, ?>> FALLEN_OAK_LOG = Holder.direct(
-            new ConfiguredFeature<>(FALLEN_LOG_FEATURE, NoneFeatureConfiguration.INSTANCE));
+            new ConfiguredFeature<>(FALLEN_LOG_FEATURE, FallenLogConfig.DEFAULT));
+
+    /** Короткие обломки 1-2 бревна, иногда одиночное бревно; редкие slab/корни. */
+    public static final Holder<ConfiguredFeature<?, ?>> LOG_DEBRIS = Holder.direct(
+            new ConfiguredFeature<>(FALLEN_LOG_FEATURE, FallenLogConfig.DEBRIS));
+
+    /** Вертикальный пёк 1-2 бревна с опциональным slab/корнями рядом. */
+    public static final Holder<ConfiguredFeature<?, ?>> STUMP_OAK = Holder.direct(
+            new ConfiguredFeature<>(STUMP_FEATURE, NoneFeatureConfiguration.INSTANCE));
 
     /** Три вида высокой травы (одинаковый цвет, разные расположения пикселей), плотная куртина. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_TALL_GRASS_VARIANTS = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(48, 7, 3,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(48, 7, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
                                     .add(ModBlocks.LUSH_TALL_GRASS.defaultBlockState(), 45)
                                     .add(ModBlocks.WILD_TALL_GRASS.defaultBlockState(), 30)
-                                    .add(ModBlocks.BUSHY_TALL_GRASS.defaultBlockState(), 25)))))));
+                                    .add(ModBlocks.BUSHY_TALL_GRASS.defaultBlockState(), 25))),
+                            ONLY_IN_AIR_ON_GROUND))));
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_LUPINES = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 6, 2,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 6, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
                                     .add(ModBlocks.PINK_LUPINE.defaultBlockState(), 70)
-                                    .add(ModBlocks.VIOLET_LUPINE.defaultBlockState(), 30)))))));
+                                    .add(ModBlocks.VIOLET_LUPINE.defaultBlockState(), 30))),
+                            ONLY_IN_AIR_ON_GROUND))));
 
     /** Лежачие коврики: частые небольшие пятна («парочка иногда»). */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_FLOWER_CARPETS = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(8, 4, 2,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(8, 4, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
                                     .add(ModBlocks.PINK_FLOWER_CARPET.defaultBlockState(), 50)
-                                    .add(ModBlocks.WHITE_FLOWER_CARPET.defaultBlockState(), 50)))))));
+                                    .add(ModBlocks.WHITE_FLOWER_CARPET.defaultBlockState(), 50))),
+                            ONLY_IN_AIR_ON_GROUND))));
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_WHEAT_SHEAVES = Holder.direct(
             new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(7, 2, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
-                            BlockStateProvider.simple(ModBlocks.WHEAT_SHEAF))))));
+                            BlockStateProvider.simple(ModBlocks.WHEAT_SHEAF)),
+                            ONLY_IN_AIR_ON_GROUND))));
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_OAK_ROOTS = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 5, 2,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 5, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
-                            BlockStateProvider.simple(ModBlocks.OAK_ROOTS))))));
+                            BlockStateProvider.simple(ModBlocks.OAK_ROOTS)),
+                            ONLY_IN_AIR_ON_GROUND))));
 
     // --- Одновидовые плотные куртины цветов («луг Nature X») ----------------
-    // Все patches: xz_spread 3 и y_spread 1 -> компактное пятно ~7x7 на уровне
-    // поверхности; inline-фильтр «только воздух» не даёт цветам заменять блоки.
+    // Все patches: xz_spread 2 и y_spread 1 -> компактное пятно ~5x5 на уровне
+    // поверхности; inline-фильтр «только воздух + не на листве/бревне» не даёт цветам
+    // заменять блоки и расти на чужих кронах/стволах.
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_POPPY =
             singleFlowerPatch(Blocks.POPPY, 3);
@@ -245,24 +285,13 @@ public class ModConfiguredFeatures {
             4);
 
     /**
-     * Куст-шапка листвы: колонка 1-2 блока дубовых листьев (persistent=true, не
-     * осыпает сама себя) поверх травы. Обёрнут в random_patch (tries 6, xz 6, y 1), поэтому
-     * куртины получаются небольшими и разрежёнными. Фильтр размещения требует,
-     * чтобы точка была воздухом, а под ней — твёрдым блоком (куст не висит в воздухе).
+     * Куст-шапка листвы: собственный {@link OakBushFeature} (был {@code block_column} в
+     * random_patch — колонки ставились в ниши и на свесы, листва без опоры осыпалась и
+     * оставляла ямы). Фича сама перебирает до 4 точек, требует твёрдую не-деревянную опору
+     * снизу и ставит только persistent-листву (distance 7, persistent true — не осыпает).
      */
     public static final Holder<ConfiguredFeature<?, ?>> BUSH_OAK = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(6, 6, 1,
-                    PlacementUtils.inlinePlaced(Feature.BLOCK_COLUMN,
-                            new BlockColumnConfiguration(
-                                    List.of(BlockColumnConfiguration.layer(
-                                            UniformInt.of(1, 2),
-                                            BlockStateProvider.simple(persistentOakLeaves()))),
-                                    Direction.UP,
-                                    BlockPredicate.matchesBlocks(Blocks.AIR),
-                                    false),
-                            BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
-                                    ONLY_IN_AIR_PREDICATE,
-                                    BlockPredicate.not(BlockPredicate.solid(new BlockPos(0, -1, 0)))))))));
+            new ConfiguredFeature<>(OAK_BUSH_FEATURE, NoneFeatureConfiguration.INSTANCE));
 
     /**
      * Проба рек: тростник по берегам. Точное зеркало ванильного {@code patch_sugar_cane}
@@ -292,9 +321,9 @@ public class ModConfiguredFeatures {
                                             BlockPredicate.matchesFluids(new BlockPos(0, -1, -1),
                                                     Fluids.WATER, Fluids.FLOWING_WATER))))))));
 
-    /** Кувшинки на воде: зеркало ванильного {@code patch_waterlily} (tries 10, xz 7, y 3). */
+    /** Кувшинки на воде: ванильный {@code patch_waterlily} (tries 10, xz 7), y ужат 3→1. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_LILY_PADS = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 7, 3,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 7, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK,
                             new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.LILY_PAD)),
                             ONLY_IN_AIR))));
@@ -308,22 +337,22 @@ public class ModConfiguredFeatures {
         return Blocks.SUGAR_CANE.defaultBlockState();
     }
 
-    /** Куртина из одного vanilla-цветка: random_patch(tries, 3, 1) -> simple_block, только воздух. */
+    /** Куртина из одного vanilla-цветка: random_patch(tries, 2, 1) -> simple_block, воздух + почва. */
     private static Holder<ConfiguredFeature<?, ?>> singleFlowerPatch(Block flower, int tries) {
         return Holder.direct(new ConfiguredFeature<>(Feature.RANDOM_PATCH,
-                new RandomPatchConfiguration(tries, 3, 1,
+                new RandomPatchConfiguration(tries, 2, 1,
                         PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK,
                                 new SimpleBlockConfiguration(BlockStateProvider.simple(flower)),
-                                ONLY_IN_AIR))));
+                                ONLY_IN_AIR_ON_GROUND))));
     }
 
     /** Куртина из взвешенного набора состояний (цветы/кусты), та же геометрия, что и singleFlowerPatch. */
     private static Holder<ConfiguredFeature<?, ?>> weightedFlowerPatch(SimpleWeightedRandomList<BlockState> states, int tries) {
         return Holder.direct(new ConfiguredFeature<>(Feature.RANDOM_PATCH,
-                new RandomPatchConfiguration(tries, 3, 1,
+                new RandomPatchConfiguration(tries, 2, 1,
                         PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK,
                                 new SimpleBlockConfiguration(new WeightedStateProvider(states)),
-                                ONLY_IN_AIR))));
+                                ONLY_IN_AIR_ON_GROUND))));
     }
 
     private static TreeConfiguration oakConfiguration(int baseHeight, int heightRandA,

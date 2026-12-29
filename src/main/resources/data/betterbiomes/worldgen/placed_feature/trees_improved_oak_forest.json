@@ -19,9 +19,9 @@
     {
       "type": "betterbiomes:tree_clearance",
       "radius": 2,
-      "low_height": 5,
+      "low_height": 6,
       "core_radius": 1,
-      "total_height": 9
+      "total_height": 10
     },
     {
       "type": "minecraft:biome"

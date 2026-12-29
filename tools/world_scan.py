@@ -188,6 +188,7 @@ GROUND = {
     "minecraft:rooted_dirt", "minecraft:farmland", "minecraft:sand",
     "minecraft:red_sand", "minecraft:gravel", "minecraft:stone",
     "minecraft:deepslate", "minecraft:clay", "minecraft:snow_block",
+    "minecraft:dirt_path",
     "betterbiomes:lush_grass_block", "betterbiomes:dry_grass_block",
     "betterbiomes:mossy_grass_block",
 }
@@ -196,6 +197,14 @@ OUR_TALL_GRASS = [
     "betterbiomes:lush_tall_grass", "betterbiomes:wild_tall_grass",
     "betterbiomes:bushy_tall_grass",
 ]
+# наши наземные растения — под каждым обязана быть почва (GROUND)
+PLANTS = set(OUR_TALL_GRASS) | {
+    "betterbiomes:pink_lupine", "betterbiomes:violet_lupine",
+    "betterbiomes:pink_flower_carpet", "betterbiomes:white_flower_carpet",
+    "betterbiomes:wheat_sheaf", "betterbiomes:oak_roots",
+}
+# лиственные блоки для проверки самоопадания (distance=7, persistent=false)
+LEAF_BLOCKS = {"minecraft:oak_leaves", "betterbiomes:apple_oak_leaves"}
 
 
 def color_for(name):
@@ -233,6 +242,32 @@ def palette_name(entry):
     if isinstance(entry, dict):
         return entry.get("Name", "?")
     return str(entry)
+
+
+def palette_entry(section, cx, cy, cz):
+    """(name, properties-dict|None) для одной ячейки секции."""
+    bs = section.get("block_states")
+    if not bs:
+        return None
+    palette = bs.get("palette")
+    if not isinstance(palette, list):
+        return None
+    data = bs.get("data")
+    if data is None:
+        e = palette[0]
+    else:
+        bits = max(4, (len(palette) - 1).bit_length())
+        per_long = 64 // bits
+        idx = (cx & 15) | ((cz & 15) << 4) | ((cy & 15) << 8)
+        long_i = idx // per_long
+        if long_i >= len(data):
+            e = palette[0]
+        else:
+            word = data[long_i] & 0xFFFFFFFFFFFFFFFF
+            val = (word >> ((idx % per_long) * bits)) & ((1 << bits) - 1)
+            e = palette[val] if val < len(palette) else palette[0]
+    props = e.get("Properties") if isinstance(e, dict) else None
+    return palette_name(e), props
 
 
 def biome_for(sec, bx, by, bz):
@@ -332,6 +367,10 @@ def main():
     target_flowers = collections.Counter()
     target_bb = collections.Counter()
     bush_candidates = []     # (x, z) — колонны oak_leaves 1..2 прямо над землёй
+    # диагностика волны 4
+    hanging = []             # (x, z, y, name, below) — наши растения без почвенной опоры
+    bombs = collections.Counter()  # листва distance=7 & !persistent — опадёт на тиках
+    stumps_raw = []          # (x, z, len) — вертикальные колонны oak_log 1-2 на земле
 
     def is_target(bi):
         return bool(bi) and ('plains' in bi or 'forest' in bi)
@@ -381,11 +420,19 @@ def main():
                         surfaces[(wx, wz)] = top[0]
                     run = best = 0
                     best_y = -1
+                    prev = None          # (wy, name) предыдущая ячейка того же столбца
+                    srun = 0             # вертикальный прогон oak_log (кандидат в пеньки)
+                    srun_below = None
                     for sec in sections:
                         sy = sec.get('Y', 0)
+                        if prev is not None and sy * 16 != prev[0] + 1:
+                            prev = None  # разрыв секций — «низ» неизвестен
                         for by in range(16):
-                            names = palette_indices(sec, bx, by, bz)
-                            n = names[0] if names else 'minecraft:air'
+                            ent = palette_entry(sec, bx, by, bz)
+                            if ent:
+                                n, props = ent
+                            else:
+                                n, props = 'minecraft:air', None
                             counts_abs[n] += 1
                             if tgt:
                                 if n in FLOWERS:
@@ -393,13 +440,30 @@ def main():
                                 elif n.startswith('betterbiomes:'):
                                     target_bb[n] += 1
                             wy = sy * 16 + by
+                            contiguous = prev is not None and prev[0] == wy - 1
+                            # висячие растения: наш plant без почвенной опоры снизу
+                            if n in PLANTS and contiguous and prev[1] not in GROUND:
+                                hanging.append((wx, wz, wy, n, prev[1]))
+                            # «бомбы замедленного действия»: опадающая листва distance=7
+                            if n in LEAF_BLOCKS and props:
+                                if (str(props.get('persistent', 'false')) != 'true'
+                                        and str(props.get('distance', '')) == '7'):
+                                    bombs[n] += 1
                             if n == 'minecraft:oak_log':
+                                if srun == 0:
+                                    srun_below = prev[1] if contiguous else None
+                                srun += 1
                                 run += 1
                                 if run > best:
                                     best = run
                                     best_y = wy
                             else:
+                                if 1 <= srun <= 2 and n == 'minecraft:air' \
+                                        and srun_below in GROUND:
+                                    stumps_raw.append((wx, wz, srun))
+                                srun = 0
                                 run = 0
+                            prev = (wy, n)
                     if best >= 4:
                         log_columns.append((wx, wz))
                         log_cols_y[(wx, wz)] = (best, best_y, best_y - best + 1)
@@ -459,6 +523,29 @@ def main():
                     trunk_near.add((x + dx, z + dz))
     bushes = [c for c in bush_candidates if (c[0], c[1]) not in trunk_near]
     bushes_plains = [c for c in bushes if col_biomes.get((c[0], c[1]), '').endswith('plains')]
+    stumps = [c for c in stumps_raw if (c[0], c[1]) not in trunk_near]
+
+    # ------------------------------------------------ wave 4 diagnostics
+    per1000 = 1000.0 / max(1, total_cols)
+    print(chr(10) + '== Wave 4 diagnostics ==')
+    print('  висячие растения (наш plant без почвы снизу): %d  (~%.2f/1000 cols, цель 0)'
+          % (len(hanging), len(hanging) * per1000))
+    for h in hanging[:8]:
+        print('    ', h)
+    total_bombs = sum(bombs.values())
+    print('  decay bombs (oak/apple leaves distance=7 & !persistent): %d  (~%.2f/1000 cols) %s'
+          % (total_bombs, total_bombs * per1000, dict(bombs)))
+    print('  кусты (leaf columns): raw=%d, вне крон=%d, в plains=%d  (~%.2f/1000 cols)'
+          % (len(bush_candidates), len(bushes), len(bushes_plains), len(bushes) * per1000))
+    print('  пеньки (вертик. oak_log 1-2 на земле, вне стволов): %d  (~%.2f/1000 cols)'
+          % (len(stumps), len(stumps) * per1000))
+    print('  presence: fallen_oak_log=%d, fallen_oak_log_leafy=%d, oak_log_slab=%d,'
+          ' oak_roots=%d, apple_oak_leaves=%d'
+          % (counts_abs.get('betterbiomes:fallen_oak_log', 0),
+             counts_abs.get('betterbiomes:fallen_oak_log_leafy', 0),
+             counts_abs.get('betterbiomes:oak_log_slab', 0),
+             counts_abs.get('betterbiomes:oak_roots', 0),
+             counts_abs.get('betterbiomes:apple_oak_leaves', 0)))
 
 
     bc = collections.Counter(col_biomes.values())
