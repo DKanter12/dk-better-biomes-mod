@@ -49,7 +49,7 @@
         }
       ]
     },
-    "tries": 10,
+    "tries": 4,
     "xz_spread": 3,
     "y_spread": 1
   }

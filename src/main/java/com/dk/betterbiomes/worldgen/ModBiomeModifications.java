@@ -9,8 +9,8 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
- * Injects the mod's placed features into the vanilla plains and forest biomes through
- * Fabric's {@link BiomeModifications} API.
+ * Injects the mod's placed features into the vanilla plains, forest, river and beach biomes
+ * through Fabric's {@link BiomeModifications} API.
  *
  * <p><b>Runtime prerequisite (1.20.1):</b> {@code BiomeModifications.addFeature} resolves each
  * {@link ResourceKey} against the loaded datapack registries when a world loads. If the JSON
@@ -27,6 +27,7 @@ public class ModBiomeModifications {
     public static void init() {
         addPlainsFeatures();
         addForestFeatures();
+        addRiverFeatures();
     }
 
     private static void addPlainsFeatures() {
@@ -67,6 +68,17 @@ public class ModBiomeModifications {
         add(Biomes.FOREST, ModPlacedFeatures.TREES_APPLE_OAK_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.TREES_GREAT_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.FALLEN_LOGS_FOREST_KEY);
+    }
+
+    /**
+     * Реки — ПРОБА (только декор берегов, форму overworld-шума не трогаем): тростник и
+     * кувшинки в RIVER, тростник в BEACH. Ванильный patch_sugar_cane там уже есть — наш
+     * добавляет вторую, более мягкую попытку уреза воды.
+     */
+    private static void addRiverFeatures() {
+        add(Biomes.RIVER, ModPlacedFeatures.PATCH_RIVER_REEDS_KEY);
+        add(Biomes.RIVER, ModPlacedFeatures.PATCH_LILY_PADS_KEY);
+        add(Biomes.BEACH, ModPlacedFeatures.PATCH_RIVER_REEDS_KEY);
     }
 
     private static void add(ResourceKey<Biome> biome, ResourceKey<PlacedFeature> placedFeature) {

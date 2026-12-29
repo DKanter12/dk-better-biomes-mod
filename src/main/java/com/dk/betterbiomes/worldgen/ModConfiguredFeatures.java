@@ -11,11 +11,13 @@ import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.valueproviders.BiasedToBottomInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -62,7 +64,8 @@ import java.util.List;
  * {@code fallen_oak_log}, {@code patch_tall_grass_variants}, {@code patch_lupines},
  * {@code patch_flower_carpets}, {@code patch_wheat_sheaves}, {@code patch_oak_roots},
  * {@code patch_poppy}, {@code patch_cornflower}, {@code patch_dandelion}, {@code patch_oxeye},
- * {@code patch_allium}, {@code patch_tulips}, {@code patch_shrubs_flowers}, {@code bush_oak}.
+ * {@code patch_allium}, {@code patch_tulips}, {@code patch_shrubs_flowers}, {@code bush_oak},
+ * {@code patch_river_reeds}, {@code patch_lily_pads}.
  * The in-code definitions below are the canonical source for their contents, e.g. the improved
  * oak JSON:
  * <pre>{@code
@@ -127,6 +130,8 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_TULIPS_KEY = configuredKey("patch_tulips");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_SHRUBS_FLOWERS_KEY = configuredKey("patch_shrubs_flowers");
     public static final ResourceKey<ConfiguredFeature<?, ?>> BUSH_OAK_KEY = configuredKey("bush_oak");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_RIVER_REEDS_KEY = configuredKey("patch_river_reeds");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_LILY_PADS_KEY = configuredKey("patch_lily_pads");
 
     // ---------------------------------------------------------------------
     // In-code configured feature definitions (direct holders)
@@ -193,7 +198,7 @@ public class ModConfiguredFeatures {
                                     .add(ModBlocks.WHITE_FLOWER_CARPET.defaultBlockState(), 50)))))));
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_WHEAT_SHEAVES = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(9, 2, 1,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(7, 2, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             BlockStateProvider.simple(ModBlocks.WHEAT_SHEAF))))));
 
@@ -207,15 +212,15 @@ public class ModConfiguredFeatures {
     // поверхности; inline-фильтр «только воздух» не даёт цветам заменять блоки.
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_POPPY =
-            singleFlowerPatch(Blocks.POPPY, 14);
+            singleFlowerPatch(Blocks.POPPY, 3);
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_CORNFLOWER =
-            singleFlowerPatch(Blocks.CORNFLOWER, 14);
+            singleFlowerPatch(Blocks.CORNFLOWER, 3);
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_DANDELION =
-            singleFlowerPatch(Blocks.DANDELION, 12);
+            singleFlowerPatch(Blocks.DANDELION, 3);
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_OXEYE =
-            singleFlowerPatch(Blocks.OXEYE_DAISY, 14);
+            singleFlowerPatch(Blocks.OXEYE_DAISY, 3);
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_ALLIUM =
-            singleFlowerPatch(Blocks.ALLIUM, 10);
+            singleFlowerPatch(Blocks.ALLIUM, 3);
 
     /** Куртина тюльпанов (только равнины): четыре цвета равновероятно, один цвет на куртину не гарантируется, но пятна получаются пастельными. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_TULIPS = weightedFlowerPatch(
@@ -225,7 +230,7 @@ public class ModConfiguredFeatures {
                     .add(Blocks.WHITE_TULIP.defaultBlockState(), 25)
                     .add(Blocks.PINK_TULIP.defaultBlockState(), 25)
                     .build(),
-            10);
+            3);
 
     /**
      * Куртины садовых кустов (только лес): сирень/шиповник/пион. SimpleBlockFeature
@@ -237,7 +242,7 @@ public class ModConfiguredFeatures {
                     .add(Blocks.ROSE_BUSH.defaultBlockState(), 30)
                     .add(Blocks.PEONY.defaultBlockState(), 30)
                     .build(),
-            10);
+            4);
 
     /**
      * Куст-шапка листвы: колонка 1-2 блока дубовых листьев (persistent=true, не
@@ -259,9 +264,49 @@ public class ModConfiguredFeatures {
                                     ONLY_IN_AIR_PREDICATE,
                                     BlockPredicate.not(BlockPredicate.solid(new BlockPos(0, -1, 0)))))))));
 
+    /**
+     * Проба рек: тростник по берегам. Точное зеркало ванильного {@code patch_sugar_cane}
+     * (block_column biased_to_bottom 2-4, тот же inline-фильтр «воздух + would_survive +
+     * вода по диагоналям снизу»), но tries 12 вместо 20 — берег украшаем, не забиваем.
+     */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_RIVER_REEDS = Holder.direct(
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(12, 4, 0,
+                    PlacementUtils.inlinePlaced(Feature.BLOCK_COLUMN,
+                            new BlockColumnConfiguration(
+                                    List.of(BlockColumnConfiguration.layer(
+                                            BiasedToBottomInt.of(2, 4),
+                                            BlockStateProvider.simple(sugarCane()))),
+                                    Direction.UP,
+                                    BlockPredicate.matchesBlocks(Blocks.AIR),
+                                    false),
+                            BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
+                                    BlockPredicate.matchesBlocks(Blocks.AIR),
+                                    BlockPredicate.wouldSurvive(sugarCane(), BlockPos.ZERO),
+                                    BlockPredicate.anyOf(
+                                            BlockPredicate.matchesFluids(new BlockPos(1, -1, 0),
+                                                    Fluids.WATER, Fluids.FLOWING_WATER),
+                                            BlockPredicate.matchesFluids(new BlockPos(-1, -1, 0),
+                                                    Fluids.WATER, Fluids.FLOWING_WATER),
+                                            BlockPredicate.matchesFluids(new BlockPos(0, -1, 1),
+                                                    Fluids.WATER, Fluids.FLOWING_WATER),
+                                            BlockPredicate.matchesFluids(new BlockPos(0, -1, -1),
+                                                    Fluids.WATER, Fluids.FLOWING_WATER))))))));
+
+    /** Кувшинки на воде: зеркало ванильного {@code patch_waterlily} (tries 10, xz 7, y 3). */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_LILY_PADS = Holder.direct(
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 7, 3,
+                    PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK,
+                            new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.LILY_PAD)),
+                            ONLY_IN_AIR))));
+
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
+
+    /** Состояние тростника как в ванильном JSON (age=0 по умолчанию). */
+    private static BlockState sugarCane() {
+        return Blocks.SUGAR_CANE.defaultBlockState();
+    }
 
     /** Куртина из одного vanilla-цветка: random_patch(tries, 3, 1) -> simple_block, только воздух. */
     private static Holder<ConfiguredFeature<?, ?>> singleFlowerPatch(Block flower, int tries) {
