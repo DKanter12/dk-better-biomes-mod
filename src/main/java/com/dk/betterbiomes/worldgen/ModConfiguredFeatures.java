@@ -241,12 +241,12 @@ public class ModConfiguredFeatures {
 
     /**
      * Куст-шапка листвы: колонка 1-2 блока дубовых листьев (persistent=true, не
-     * осыпает сама себя) поверх травы. Обёрнут в random_patch (tries 4, xz 6, y 1), поэтому
+     * осыпает сама себя) поверх травы. Обёрнут в random_patch (tries 6, xz 6, y 1), поэтому
      * куртины получаются небольшими и разрежёнными. Фильтр размещения требует,
      * чтобы точка была воздухом, а под ней — твёрдым блоком (куст не висит в воздухе).
      */
     public static final Holder<ConfiguredFeature<?, ?>> BUSH_OAK = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(4, 6, 1,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(6, 6, 1,
                     PlacementUtils.inlinePlaced(Feature.BLOCK_COLUMN,
                             new BlockColumnConfiguration(
                                     List.of(BlockColumnConfiguration.layer(
@@ -299,7 +299,7 @@ public class ModConfiguredFeatures {
                                                            float beehiveProbability) {
         return treeConfiguration(baseHeight, heightRandA, plainLeavesWeight, appleLeavesWeight,
                 beehiveProbability, new GiantTrunkPlacer(baseHeight, heightRandA, 0), 4,
-                new TwoLayersFeatureSize(1, 1, 2));
+                new TwoLayersFeatureSize(1, 0, 1));
     }
 
     private static TreeConfiguration treeConfiguration(int baseHeight, int heightRandA,

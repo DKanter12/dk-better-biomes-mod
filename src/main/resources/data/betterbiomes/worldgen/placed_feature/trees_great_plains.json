@@ -2,8 +2,8 @@
   "feature": "betterbiomes:great_apple_oak",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 8
+      "type": "minecraft:count",
+      "count": 4
     },
     {
       "type": "minecraft:in_square"
@@ -18,10 +18,10 @@
     },
     {
       "type": "betterbiomes:tree_clearance",
-      "radius": 3,
-      "low_height": 7,
+      "radius": 1,
+      "low_height": 5,
       "core_radius": 1,
-      "total_height": 12
+      "total_height": 11
     },
     {
       "type": "minecraft:biome"

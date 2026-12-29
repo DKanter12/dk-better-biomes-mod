@@ -2,7 +2,13 @@
   "replace": false,
   "values": [
     "betterbiomes:lush_tall_grass",
+    "betterbiomes:wild_tall_grass",
     "betterbiomes:bushy_tall_grass",
-    "betterbiomes:wild_tall_grass"
+    "betterbiomes:pink_lupine",
+    "betterbiomes:violet_lupine",
+    "betterbiomes:pink_flower_carpet",
+    "betterbiomes:white_flower_carpet",
+    "betterbiomes:wheat_sheaf",
+    "betterbiomes:oak_roots"
   ]
 }

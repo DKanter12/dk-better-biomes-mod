@@ -21,8 +21,9 @@ import java.util.stream.Stream;
  *
  * <p>Проверки: под точкой есть опора (не воздух, не листва, не брёвна); в квадрате
  * {@code (2*radius+1)^2} на высотах {@code 0..low_height-1} и в квадрате
- * {@code (2*coreRadius+1)^2} выше допускаются только воздух и заменяемая растительность
- * (тег {@code minecraft:replaceable}).
+ * {@code (2*coreRadius+1)^2} выше допускаются воздух, заменяемая растительность
+ * (тег {@code minecraft:replaceable}) и листва (тег {@code minecraft:leaves}) —
+ * чужие кроны и кусты не блокируют дерево, стволы и рельеф блокируют.
  */
 public class TreeClearancePlacement extends PlacementModifier {
 
@@ -86,9 +87,11 @@ public class TreeClearancePlacement extends PlacementModifier {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
                     BlockState state = level.getBlockState(pos.offset(dx, dy, dz));
-                    if (!state.isAir() && !state.is(BlockTags.REPLACEABLE)) {
-                        return false;
+                    if (state.isAir() || state.is(BlockTags.REPLACEABLE)
+                            || state.is(BlockTags.LEAVES)) {
+                        continue; // листва (чужие кроны и кусты) не мешает — кроны смешиваются
                     }
+                    return false;
                 }
             }
         }

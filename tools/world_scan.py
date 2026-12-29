@@ -137,10 +137,18 @@ BLOCK_COLORS = {
     "minecraft:large_fern": (0x4E, 0x7A, 0x2C),
     "minecraft:fern": (0x4E, 0x7A, 0x2C),
     "minecraft:poppy": (0xC8, 0x3A, 0x33),
+    "minecraft:cornflower": (0x50, 0x64, 0xC8),
     "minecraft:dandelion": (0xD8, 0xC0, 0x3A),
     "minecraft:oxeye_daisy": (0xDD, 0xDD, 0xC8),
     "minecraft:azure_bluet": (0xC8, 0xB0, 0xA0),
     "minecraft:allium": (0xB0, 0x60, 0xD0),
+    "minecraft:red_tulip": (0xB5, 0x2E, 0x2E),
+    "minecraft:orange_tulip": (0xD0, 0x78, 0x28),
+    "minecraft:white_tulip": (0xE0, 0xE0, 0xE0),
+    "minecraft:pink_tulip": (0xD8, 0x78, 0xA8),
+    "minecraft:lilac": (0xB0, 0x78, 0xB8),
+    "minecraft:rose_bush": (0xC0, 0x40, 0x48),
+    "minecraft:peony": (0xD8, 0x70, 0x78),
     "minecraft:azure": (0xC0, 0xC0, 0xC0),
     "minecraft:bedrock": (0x55, 0x55, 0x55),
     "minecraft:clay": (0xA4, 0xA9, 0xB6),
@@ -164,6 +172,30 @@ BLOCK_COLORS = {
 }
 
 BB_BLOCKS = set(k for k in BLOCK_COLORS if k.startswith("betterbiomes:"))
+
+# ванильные цветы/кустарники, которые считаем как "куртины"
+FLOWERS = [
+    "minecraft:poppy", "minecraft:cornflower", "minecraft:dandelion",
+    "minecraft:oxeye_daisy", "minecraft:allium", "minecraft:azure_bluet",
+    "minecraft:red_tulip", "minecraft:orange_tulip", "minecraft:white_tulip",
+    "minecraft:pink_tulip", "minecraft:lilac", "minecraft:rose_bush",
+    "minecraft:peony",
+]
+# блоки "земли" для привязки кустов к поверхности
+GROUND = {
+    "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt",
+    "minecraft:podzol", "minecraft:mycelium", "minecraft:moss_block",
+    "minecraft:rooted_dirt", "minecraft:farmland", "minecraft:sand",
+    "minecraft:red_sand", "minecraft:gravel", "minecraft:stone",
+    "minecraft:deepslate", "minecraft:clay", "minecraft:snow_block",
+    "betterbiomes:lush_grass_block", "betterbiomes:dry_grass_block",
+    "betterbiomes:mossy_grass_block",
+}
+# наша высокая трава (3 вида)
+OUR_TALL_GRASS = [
+    "betterbiomes:lush_tall_grass", "betterbiomes:wild_tall_grass",
+    "betterbiomes:bushy_tall_grass",
+]
 
 
 def color_for(name):
@@ -270,6 +302,8 @@ def get_span(chunks, rx, rz, x0, z0, x1, z1):
 def main():
     radius = int(sys.argv[1]) if len(sys.argv) > 1 else 96
     outpng = sys.argv[2] if len(sys.argv) > 2 else os.path.join(BASE, 'tools', 'world_map.png')
+    world_dir = sys.argv[3] if len(sys.argv) > 3 else WORLD
+    globals()['WORLD'] = world_dir
 
     spawn = (0, 0)
     lv = os.path.join(WORLD, 'level.dat')
@@ -289,7 +323,18 @@ def main():
     col_biomes = {}
     counts_abs = collections.Counter()
     log_columns = []
+    log_cols_y = {}          # (x,z) -> (best_run, topY, bottomY) для oak_log
+    apple_above = {}         # (x,z) -> True, если в столбце над стволом (top+1..top+4) есть apple_oak_leaves
     total_cols = 0
+
+    # метрики по целевым биомам (plains+forest)
+    target_cols = 0
+    target_flowers = collections.Counter()
+    target_bb = collections.Counter()
+    bush_candidates = []     # (x, z) — колонны oak_leaves 1..2 прямо над землёй
+
+    def is_target(bi):
+        return bool(bi) and ('plains' in bi or 'forest' in bi)
 
     for rf in files:
         try:
@@ -306,6 +351,7 @@ def main():
             if status and status != 'minecraft:full':
                 continue
             sections = [s for s in (nbt.get('sections') or []) if 1 <= s.get('Y', 0) <= 12]
+            sec_map = {s.get('Y', 0): s for s in sections}
             for bx in range(16):
                 for bz in range(16):
                     wx, wz = ax + bx, az + bz
@@ -328,23 +374,92 @@ def main():
                             break
                     if bi:
                         col_biomes[(wx, wz)] = bi
+                    tgt = is_target(bi)
+                    if tgt:
+                        target_cols += 1
                     if top:
                         surfaces[(wx, wz)] = top[0]
                     run = best = 0
+                    best_y = -1
                     for sec in sections:
+                        sy = sec.get('Y', 0)
                         for by in range(16):
                             names = palette_indices(sec, bx, by, bz)
                             n = names[0] if names else 'minecraft:air'
                             counts_abs[n] += 1
+                            if tgt:
+                                if n in FLOWERS:
+                                    target_flowers[n] += 1
+                                elif n.startswith('betterbiomes:'):
+                                    target_bb[n] += 1
+                            wy = sy * 16 + by
                             if n == 'minecraft:oak_log':
                                 run += 1
-                                best = max(best, run)
+                                if run > best:
+                                    best = run
+                                    best_y = wy
                             else:
                                 run = 0
                     if best >= 4:
                         log_columns.append((wx, wz))
+                        log_cols_y[(wx, wz)] = (best, best_y, best_y - best + 1)
+                    # верхний Y лучшего ствола: спускаемся вниз от верха колонки
+                    if tgt and top and top[0] == 'minecraft:oak_leaves':
+                        #Potential bush: считаем листовой прогон сверху вниз
+                        y = top[1]
+                        r = 0
+                        while True:
+                            sec = sec_map.get(y >> 4)
+                            nm = palette_indices(sec, bx, y & 15, bz) if sec else None
+                            nn = nm[0] if nm else 'minecraft:air'
+                            if nn != 'minecraft:oak_leaves':
+                                break
+                            r += 1
+                            y -= 1
+                            if y < 16:
+                                break
+                        below = sec_map.get(y >> 4)
+                        bn = palette_indices(below, bx, y & 15, bz) if below else None
+                        bnn = bn[0] if bn else 'minecraft:air'
+                        if 1 <= r <= 2 and bnn in GROUND:
+                            bush_candidates.append((wx, wz, r))
 
     print('columns scanned:', total_cols, ' surface px:', len(surfaces))
+
+    # --- hero-деревья: 2x2 колонны oak_log (giant_trunk_placer: NW-колонна на 1 выше,
+    # на склоне соседние углы могут быть короче на 1-2 из-за canFit) ---
+    giant_groups = {}
+    giants = []
+    gid = 0
+    for (x, z) in sorted(log_cols_y):
+        b, t, _bot = log_cols_y[(x, z)]
+        if b < 6:
+            continue
+        hits = 0
+        cells = []
+        for dx, dz in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            o = log_cols_y.get((x + dx, z + dz))
+            if o and o[0] >= 4 and abs(o[1] - t) <= 2:
+                hits += 1
+                cells.append((x + dx, z + dz))
+        if hits >= 3:
+            giants.append((x, z, t))
+            for c in cells:
+                if c not in giant_groups:
+                    giant_groups[c] = gid
+            gid += 1
+
+    # --- кусты: отсекаем колонны рядом со стволами (ложные края крон) ---
+    trunk_near = set()
+    for (x, z), (b, t, _bo) in log_cols_y.items():
+        rad = 5 if b >= 6 else 3
+        for dx in range(-rad, rad + 1):
+            for dz in range(-rad, rad + 1):
+                if dx * dx + dz * dz <= rad * rad:
+                    trunk_near.add((x + dx, z + dz))
+    bushes = [c for c in bush_candidates if (c[0], c[1]) not in trunk_near]
+    bushes_plains = [c for c in bushes if col_biomes.get((c[0], c[1]), '').endswith('plains')]
+
 
     bc = collections.Counter(col_biomes.values())
     print(chr(10) + '== Biomes (columns) ==')
@@ -361,6 +476,43 @@ def main():
     for n in sorted(counts_abs):
         if n.startswith('betterbiomes:') and counts_abs[n] > 0:
             print('  ', n, counts_abs[n])
+
+    # ------------------------------------------------------------------ целевые метрики
+    per = 6400.0 / max(1, target_cols)
+    print(chr(10) + '== TARGET biomes (plains+forest): columns =', target_cols)
+    print('  vanilla flowers:')
+    tot_fl = 0
+    for n in FLOWERS:
+        c = target_flowers.get(n, 0)
+        if c:
+            print('    %-38s %6d  (~%d/6400 cols)' % (n, c, round(c * per)))
+            tot_fl += c
+    print('    TOTAL flowers: %d  (~%d/6400 cols, ориентир >=200)' % (tot_fl, round(tot_fl * per)))
+    tg = sum(target_bb.get(n, 0) for n in OUR_TALL_GRASS)
+    print('  our tall grass blocks: %d  (~%d/6400 cols, ориентир >=1500)' % (tg, round(tg * per)))
+    for n in ('betterbiomes:pink_lupine', 'betterbiomes:violet_lupine',
+              'betterbiomes:pink_flower_carpet', 'betterbiomes:white_flower_carpet',
+              'betterbiomes:wheat_sheaf', 'betterbiomes:oak_roots',
+              'betterbiomes:apple_oak_leaves'):
+        c = target_bb.get(n, 0)
+        if c:
+            print('    %-38s %6d' % (n, c))
+    print('  bush columns raw (у земли, до отсечения крон): %d  (~%d/6400 cols)'
+          % (len(bush_candidates), round(len(bush_candidates) * per)))
+    print('  bush columns (oak_leaves run 1-2 у земли, вне крон): %d  (~%d/6400 cols, ориентир >=40)'
+          % (len(bushes), round(len(bushes) * per)))
+    print('    из них в plains: %d' % len(bushes_plains))
+    if bushes:
+        import statistics
+        print('    bush heights:', dict(collections.Counter(c[2] for c in bushes)))
+    gcols = collections.Counter()
+    for (x, z, t) in giants:
+        gcols[col_biomes.get((x, z), '?')] += 1
+    gt = sum(n for b, n in gcols.items() if is_target(b))
+    print('  hero 2x2 trees: total %d, в target-биомах %d, по биомам: %s  (ориентир >=1 на ~500 cols)'
+          % (len(giants), gt, dict(gcols)))
+    print('  tree trunks (run>=4) в target-колонках:',
+          sum(1 for p in log_columns if is_target(col_biomes.get(p, ''))))
 
     target_keys = sorted([b for b in bc if ('plains' in b or 'forest' in b)], key=lambda b: -bc[b])
     cx0, cz0 = spawn
@@ -393,6 +545,8 @@ def main():
     print(chr(10) + '== tree trunks (oak_log run>=4):', len(log_columns))
     pts = sorted(log_columns)
     bad = 0
+    near_only = 0
+    samples = []
     for i in range(len(pts)):
         for j in range(i + 1, len(pts)):
             dx = pts[j][0] - pts[i][0]
@@ -400,8 +554,28 @@ def main():
                 break
             dz = pts[j][1] - pts[i][1]
             if 0 < math.hypot(dx, dz) < 2.5:
+                gi = giant_groups.get(pts[i])
+                gj = giant_groups.get(pts[j])
+                if gi is not None and gi == gj:
+                    continue  # соседние колонны одного 2x2 hero-ствола
+                ri = log_cols_y[pts[i]]
+                rj = log_cols_y[pts[j]]
+                if max(ri[2], rj[2]) > min(ri[1], rj[1]):
+                    near_only += 1  # рядом, но стволы на разных уровнях (уклон) — не наложение
+                    continue
                 bad += 1
-    print('pairs closer than 2.5 blocks:', bad)
+                if len(samples) < 8:
+                    samples.append((pts[i], pts[j], dx, dz,
+                                    col_biomes.get(pts[i], '?').split(':')[-1],
+                                    col_biomes.get(pts[j], '?').split(':')[-1],
+                                    gi, gj))
+    print('true overlaps (<2.5 и пересекающиеся стволы):', bad,
+          '(%.1f%% от trunk-колонок, ориентир <=1%%)' % (100.0 * bad / max(1, len(pts))))
+    print('рядом, но без пересечения по высоте (склоны):', near_only)
+    for s in samples:
+        print('   bad pair', s[0], s[1], 'd=(%d,%d)' % (s[2], s[3]), s[4], s[5], 'gids', s[6], s[7])
+    print('heightmap-проверка: bushes near giants:',
+          sum(1 for c in bushes if giant_groups.get((c[0], c[1])) is not None))
 
 
 if __name__ == '__main__':

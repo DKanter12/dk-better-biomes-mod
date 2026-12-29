@@ -143,16 +143,16 @@ public class ModPlacedFeatures {
     public static final Holder<PlacedFeature> PATCH_ALLIUM_FOREST = placed(
             ModConfiguredFeatures.PATCH_ALLIUM, VegetationPlacements.worldSurfaceSquaredWithCount(1));
     public static final Holder<PlacedFeature> PATCH_TULIPS_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_TULIPS, VegetationPlacements.worldSurfaceSquaredWithCount(1));
+            ModConfiguredFeatures.PATCH_TULIPS, VegetationPlacements.worldSurfaceSquaredWithCount(2));
     public static final Holder<PlacedFeature> PATCH_SHRUBS_FLOWERS_FOREST = placed(
             ModConfiguredFeatures.PATCH_SHRUBS_FLOWERS, VegetationPlacements.worldSurfaceSquaredWithCount(2));
 
     // --- Кусты-шапки листвы -------------------------------------------------
 
     public static final Holder<PlacedFeature> BUSH_OAK_PLAINS = placed(
-            ModConfiguredFeatures.BUSH_OAK, VegetationPlacements.worldSurfaceSquaredWithCount(2));
+            ModConfiguredFeatures.BUSH_OAK, VegetationPlacements.worldSurfaceSquaredWithCount(6));
     public static final Holder<PlacedFeature> BUSH_OAK_FOREST = placed(
-            ModConfiguredFeatures.BUSH_OAK, VegetationPlacements.worldSurfaceSquaredWithCount(3));
+            ModConfiguredFeatures.BUSH_OAK, VegetationPlacements.worldSurfaceSquaredWithCount(8));
 
     /** Sparse improved oaks scattered through the plains (1 per chunk + 10% chance of one extra). */
     public static final Holder<PlacedFeature> TREES_IMPROVED_OAK_PLAINS = placed(
@@ -169,13 +169,13 @@ public class ModPlacedFeatures {
             ModConfiguredFeatures.APPLE_OAK,
             treePlacementClearance(PlacementUtils.countExtra(3, 0.2F, 1)));
 
-    /** Hero tree of the plains: one great apple oak per ~8 chunks, wide clearance. */
+    /** Hero tree of the plains: ~4 great apple oak attempts per chunk, wide clearance. */
     public static final Holder<PlacedFeature> TREES_GREAT_PLAINS = placed(
-            ModConfiguredFeatures.GREAT_APPLE_OAK, greatTreePlacement(8));
+            ModConfiguredFeatures.GREAT_APPLE_OAK, greatTreePlacement(4));
 
-    /** Hero tree of the forest: one great oak per ~10 chunks. */
+    /** Hero tree of the forest: ~8 great oak attempts per chunk (роща giants). */
     public static final Holder<PlacedFeature> TREES_GREAT_FOREST = placed(
-            ModConfiguredFeatures.GREAT_OAK, greatTreePlacement(10));
+            ModConfiguredFeatures.GREAT_OAK, greatTreePlacement(8));
 
     public static final Holder<PlacedFeature> FALLEN_LOGS_PLAINS = placed(
             ModConfiguredFeatures.FALLEN_OAK_LOG, fallenLogsPlacement(5));
@@ -210,17 +210,19 @@ public class ModPlacedFeatures {
     }
 
     /**
-     * Placement для hero-деревьев (2x2 ствол, крона радиуса 4): редкость вместо count
-     * и увеличенный зазор {@code tree_clearance(radius 3, low 7, core 1, total 12)},
-     * чтобы широкая крона не врезалась в соседей.
+     * Placement для hero-деревьев (2x2 ствол, крона радиуса 4): несколько попыток на чанк
+     * вместо rarity (in-square даёт разброс, а vanilla canFit сам не ставит стволы вплотную),
+     * зазор {@code tree_clearance(radius 1, low 5, core 1, total 11)}:
+     * нижняя лента проверяет только колонки стволов/рельеф вокруг будущих 2x2 ног,
+     * выше — чистый коридор 3x3 под крону, иначе в лесу attempts почти всегда падали.
      */
-    private static List<PlacementModifier> greatTreePlacement(int rarity) {
+    private static List<PlacementModifier> greatTreePlacement(int count) {
         return List.of(
-                RarityFilter.onAverageOnceEvery(rarity),
+                CountPlacement.of(count),
                 InSquarePlacement.spread(),
                 SurfaceWaterDepthFilter.forMaxDepth(0),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR),
-                new TreeClearancePlacement(3, 7, 1, 12),
+                new TreeClearancePlacement(1, 5, 1, 11),
                 BiomeFilter.biome());
     }
 
