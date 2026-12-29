@@ -7,3 +7,8 @@
 # These are Windows script files and should use crlf
 *.bat           text eol=crlf
 
+# Служебные скрипты разработки (генерация текстур, парсер мира для смоук-тестов).
+# Это НЕ часть мода (в jar не попадают) — исключаем из статистики языков GitHub.
+tools/          linguist-vendored
+tools/**        linguist-vendored
+
