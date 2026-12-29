@@ -17,8 +17,11 @@ jobs:
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
-          java-version: '25'
+          # Gradle 8.6 (wrapper проекта) не умеет запускаться на Java 25
+          # ("Unsupported class file major version 69"); проект таргетит Java 17.
+          java-version: '17'
           distribution: 'microsoft'
+          cache: 'gradle'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
