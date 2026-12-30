@@ -17,5 +17,15 @@
   "block.betterbiomes.fallen_oak_log_leafy": "Overgrown Fallen Oak Log",
   "block.betterbiomes.oak_log_slab": "Oak Log Slab",
   "block.betterbiomes.apple_oak_leaves": "Apple Oak Leaves",
+  "block.betterbiomes.trampled_dirt": "Trampled Dirt",
+  "block.betterbiomes.flowering_dirt": "Flowering Dirt",
+  "block.betterbiomes.buttercup": "Buttercup",
+  "block.betterbiomes.plains_berry_bush": "Plains Berry Bush",
+  "block.betterbiomes.oak_leaf_litter": "Oak Leaf Litter",
+  "block.betterbiomes.pebbles": "Pebbles",
+  "block.betterbiomes.trampled_grass": "Trampled Grass",
+  "item.betterbiomes.plains_berries": "Plains Berries",
+  "entity.betterbiomes.buttercup_cow": "Buttercup Cow",
+  "item.betterbiomes.buttercup_cow_spawn_egg": "Buttercup Cow Spawn Egg",
   "itemGroup.betterbiomes.tab": "Better Biomes"
 }

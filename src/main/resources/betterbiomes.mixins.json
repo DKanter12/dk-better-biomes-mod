@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.dk.betterbiomes.mixin",
+  "compatLevel": "JAVA_17",
+  "refmap": "betterbiomes-refmap.json",
+  "mixins": [
+    "BeeMixin",
+    "BeePollinateGoalMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -26,23 +26,22 @@ import java.util.List;
  * placement definitions, while the public {@link ResourceKey} fields are the ids consumed by
  * {@link ModBiomeModifications}. For biomes to actually receive these features, matching JSON
  * files must exist under {@code data/betterbiomes/worldgen/placed_feature/} with ids:
- * {@code grass_patch_lush}, {@code grass_patch_dry}, {@code grass_patch_mossy},
- * {@code patch_tall_grass_plains}, {@code patch_tall_grass_forest}, {@code patch_lupines},
- * {@code patch_flower_carpets}, {@code patch_wheat_sheaves}, {@code patch_oak_roots},
- * {@code patch_poppy_plains}, {@code patch_poppy_forest}, {@code patch_cornflower_plains},
- * {@code patch_cornflower_forest}, {@code patch_dandelion_plains}, {@code patch_dandelion_forest},
- * {@code patch_oxeye_plains}, {@code patch_oxeye_forest}, {@code patch_allium_plains},
- * {@code patch_allium_forest}, {@code patch_tulips_plains}, {@code patch_shrubs_flowers_forest},
- * {@code patch_leafy_shrub_plains}, {@code patch_leafy_shrub_forest},
- * {@code patch_wild_shrub_plains}, {@code patch_wild_shrub_forest}, {@code patch_fern_forest},
- * {@code patch_azalea_forest}, {@code patch_flower_carpets_forest}, {@code bush_oak_plains},
- * {@code bush_oak_forest}, {@code trees_great_plains}, {@code trees_great_forest},
- * {@code trees_improved_oak_plains},
- * {@code trees_improved_oak_forest}, {@code trees_apple_oak_forest}, {@code fallen_logs_plains},
- * {@code fallen_logs_forest}, {@code logs_debris_plains}, {@code logs_debris_forest},
- * {@code stump_plains}, {@code stump_forest}, {@code patch_river_reeds}, {@code patch_lily_pads},
- * {@code patch_lily_pads_plains}, {@code patch_lily_pads_forest}.
- * Example ({@code trees_improved_oak_plains.json}):
+ * {@code trees_improved_oak_plains}, {@code trees_improved_oak_forest},
+ * {@code trees_apple_oak_forest}, {@code trees_great_plains}, {@code trees_great_forest},
+ * {@code patch_trampled_dirt_plains}, {@code patch_trampled_dirt_forest},
+ * {@code patch_flowering_dirt_plains}, {@code patch_flowering_dirt_forest},
+ * {@code patch_buttercup_plains}, {@code patch_buttercup_forest},
+ * {@code patch_berry_bush_zones_plains}, {@code patch_berry_bush_zones_forest},
+ * {@code patch_oak_leaf_litter_plains}, {@code patch_oak_leaf_litter_forest},
+ * {@code patch_pebbles_plains}, {@code patch_pebbles_forest},
+ * {@code patch_trampled_grass_plains}, {@code patch_trampled_grass_forest},
+ * {@code patch_improved_tall_grass_plains}, {@code patch_improved_tall_grass_forest}.
+ *
+ * <p><b>Волна 8:</b> PF старой декорации (grass patches, люпины, ковры, пшеница, корни,
+ * кустики, папоротник/азалия, цветы, кусты-шапки, упавшие брёвна/пни/обломки, тростник,
+ * кувшинки) удалены вместе с JSON — в генерации остались только деревья и новая декорация.
+ *
+ * <p>Example ({@code trees_improved_oak_plains.json}):
  * <pre>{@code
  * {
  *     "feature": "betterbiomes:improved_oak",
@@ -64,138 +63,31 @@ public class ModPlacedFeatures {
     // Registry keys (ids of the datapack JSON entries, used by BiomeModifications)
     // ---------------------------------------------------------------------
 
-    public static final ResourceKey<PlacedFeature> GRASS_PATCH_LUSH_KEY = placedKey("grass_patch_lush");
-    public static final ResourceKey<PlacedFeature> GRASS_PATCH_DRY_KEY = placedKey("grass_patch_dry");
-    public static final ResourceKey<PlacedFeature> GRASS_PATCH_MOSSY_KEY = placedKey("grass_patch_mossy");
-    public static final ResourceKey<PlacedFeature> PATCH_TALL_GRASS_PLAINS_KEY = placedKey("patch_tall_grass_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_TALL_GRASS_FOREST_KEY = placedKey("patch_tall_grass_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_LUPINES_KEY = placedKey("patch_lupines");
-    public static final ResourceKey<PlacedFeature> PATCH_FLOWER_CARPETS_KEY = placedKey("patch_flower_carpets");
-    public static final ResourceKey<PlacedFeature> PATCH_FLOWER_CARPETS_FOREST_KEY = placedKey("patch_flower_carpets_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_WHEAT_SHEAVES_KEY = placedKey("patch_wheat_sheaves");
-    public static final ResourceKey<PlacedFeature> PATCH_OAK_ROOTS_KEY = placedKey("patch_oak_roots");
-    public static final ResourceKey<PlacedFeature> PATCH_POPPY_PLAINS_KEY = placedKey("patch_poppy_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_POPPY_FOREST_KEY = placedKey("patch_poppy_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_CORNFLOWER_PLAINS_KEY = placedKey("patch_cornflower_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_CORNFLOWER_FOREST_KEY = placedKey("patch_cornflower_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_DANDELION_PLAINS_KEY = placedKey("patch_dandelion_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_DANDELION_FOREST_KEY = placedKey("patch_dandelion_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_OXEYE_PLAINS_KEY = placedKey("patch_oxeye_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_OXEYE_FOREST_KEY = placedKey("patch_oxeye_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_ALLIUM_PLAINS_KEY = placedKey("patch_allium_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_ALLIUM_FOREST_KEY = placedKey("patch_allium_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_TULIPS_PLAINS_KEY = placedKey("patch_tulips_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_SHRUBS_FLOWERS_FOREST_KEY = placedKey("patch_shrubs_flowers_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_LEAFY_SHRUB_PLAINS_KEY = placedKey("patch_leafy_shrub_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_LEAFY_SHRUB_FOREST_KEY = placedKey("patch_leafy_shrub_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_WILD_SHRUB_PLAINS_KEY = placedKey("patch_wild_shrub_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_WILD_SHRUB_FOREST_KEY = placedKey("patch_wild_shrub_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_FERN_FOREST_KEY = placedKey("patch_fern_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_AZALEA_FOREST_KEY = placedKey("patch_azalea_forest");
-    public static final ResourceKey<PlacedFeature> BUSH_OAK_PLAINS_KEY = placedKey("bush_oak_plains");
-    public static final ResourceKey<PlacedFeature> BUSH_OAK_FOREST_KEY = placedKey("bush_oak_forest");
     public static final ResourceKey<PlacedFeature> TREES_IMPROVED_OAK_PLAINS_KEY = placedKey("trees_improved_oak_plains");
     public static final ResourceKey<PlacedFeature> TREES_IMPROVED_OAK_FOREST_KEY = placedKey("trees_improved_oak_forest");
     public static final ResourceKey<PlacedFeature> TREES_APPLE_OAK_FOREST_KEY = placedKey("trees_apple_oak_forest");
     public static final ResourceKey<PlacedFeature> TREES_GREAT_PLAINS_KEY = placedKey("trees_great_plains");
     public static final ResourceKey<PlacedFeature> TREES_GREAT_FOREST_KEY = placedKey("trees_great_forest");
-    public static final ResourceKey<PlacedFeature> FALLEN_LOGS_PLAINS_KEY = placedKey("fallen_logs_plains");
-    public static final ResourceKey<PlacedFeature> FALLEN_LOGS_FOREST_KEY = placedKey("fallen_logs_forest");
-    public static final ResourceKey<PlacedFeature> LOGS_DEBRIS_PLAINS_KEY = placedKey("logs_debris_plains");
-    public static final ResourceKey<PlacedFeature> LOGS_DEBRIS_FOREST_KEY = placedKey("logs_debris_forest");
-    public static final ResourceKey<PlacedFeature> STUMP_PLAINS_KEY = placedKey("stump_plains");
-    public static final ResourceKey<PlacedFeature> STUMP_FOREST_KEY = placedKey("stump_forest");
-    public static final ResourceKey<PlacedFeature> PATCH_RIVER_REEDS_KEY = placedKey("patch_river_reeds");
-    public static final ResourceKey<PlacedFeature> PATCH_LILY_PADS_KEY = placedKey("patch_lily_pads");
-    public static final ResourceKey<PlacedFeature> PATCH_LILY_PADS_PLAINS_KEY = placedKey("patch_lily_pads_plains");
-    public static final ResourceKey<PlacedFeature> PATCH_LILY_PADS_FOREST_KEY = placedKey("patch_lily_pads_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_TRAMPLED_DIRT_PLAINS_KEY = placedKey("patch_trampled_dirt_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_TRAMPLED_DIRT_FOREST_KEY = placedKey("patch_trampled_dirt_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_FLOWERING_DIRT_PLAINS_KEY = placedKey("patch_flowering_dirt_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_FLOWERING_DIRT_FOREST_KEY = placedKey("patch_flowering_dirt_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_BUTTERCUP_PLAINS_KEY = placedKey("patch_buttercup_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_BUTTERCUP_FOREST_KEY = placedKey("patch_buttercup_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_BERRY_BUSH_ZONES_PLAINS_KEY = placedKey("patch_berry_bush_zones_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_BERRY_BUSH_ZONES_FOREST_KEY = placedKey("patch_berry_bush_zones_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_OAK_LEAF_LITTER_PLAINS_KEY = placedKey("patch_oak_leaf_litter_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_OAK_LEAF_LITTER_FOREST_KEY = placedKey("patch_oak_leaf_litter_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_PEBBLES_PLAINS_KEY = placedKey("patch_pebbles_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_PEBBLES_FOREST_KEY = placedKey("patch_pebbles_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_TRAMPLED_GRASS_PLAINS_KEY = placedKey("patch_trampled_grass_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_TRAMPLED_GRASS_FOREST_KEY = placedKey("patch_trampled_grass_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_IMPROVED_TALL_GRASS_PLAINS_KEY = placedKey("patch_improved_tall_grass_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_IMPROVED_TALL_GRASS_FOREST_KEY = placedKey("patch_improved_tall_grass_forest");
 
     // ---------------------------------------------------------------------
     // In-code placed feature definitions (direct holders)
     // ---------------------------------------------------------------------
-
-    public static final Holder<PlacedFeature> GRASS_PATCH_LUSH = placed(ModConfiguredFeatures.GRASS_PATCH_LUSH,
-            grassPatchPlacement(8));
-    public static final Holder<PlacedFeature> GRASS_PATCH_DRY = placed(ModConfiguredFeatures.GRASS_PATCH_DRY,
-            grassPatchPlacement(3));
-    public static final Holder<PlacedFeature> GRASS_PATCH_MOSSY = placed(ModConfiguredFeatures.GRASS_PATCH_MOSSY,
-            grassPatchPlacement(4));
-
-    /** Высокая трава: биомам нужны разные плотности, поэтому PF разделён (равнины — редко). */
-    public static final Holder<PlacedFeature> PATCH_TALL_GRASS_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_TALL_GRASS_VARIANTS,
-            VegetationPlacements.worldSurfaceSquaredWithCount(2));
-    public static final Holder<PlacedFeature> PATCH_TALL_GRASS_FOREST = placed(
-            ModConfiguredFeatures.PATCH_TALL_GRASS_VARIANTS,
-            VegetationPlacements.worldSurfaceSquaredWithCount(3));
-
-    /** Люпины: волна 7, пестрота −50% — count 5→3 (tries CF тоже вдвое). */
-    public static final Holder<PlacedFeature> PATCH_LUPINES = placed(
-            ModConfiguredFeatures.PATCH_LUPINES,
-            VegetationPlacements.worldSurfaceSquaredWithCount(3));
-    /** Ковры: волна 7, пестрота −50% — plains count 2→1 (tries CF 8→4). */
-    public static final Holder<PlacedFeature> PATCH_FLOWER_CARPETS = placed(
-            ModConfiguredFeatures.PATCH_FLOWER_CARPETS,
-            VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    /** Ковры в лесу гуще: «лежащие цветы» под кронами; волна 7: count 3→2. */
-    public static final Holder<PlacedFeature> PATCH_FLOWER_CARPETS_FOREST = placed(
-            ModConfiguredFeatures.PATCH_FLOWER_CARPETS,
-            VegetationPlacements.worldSurfaceSquaredWithCount(2));
-    public static final Holder<PlacedFeature> PATCH_WHEAT_SHEAVES = placed(
-            ModConfiguredFeatures.PATCH_WHEAT_SHEAVES,
-            VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_OAK_ROOTS = placed(
-            ModConfiguredFeatures.PATCH_OAK_ROOTS,
-            VegetationPlacements.worldSurfaceSquaredWithCount(3));
-
-    // --- Однородные куртины цветов (равнины гуще, лес реже) ---------------
-
-    public static final Holder<PlacedFeature> PATCH_POPPY_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_POPPY, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_POPPY_FOREST = placed(
-            ModConfiguredFeatures.PATCH_POPPY, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_CORNFLOWER_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_CORNFLOWER, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_CORNFLOWER_FOREST = placed(
-            ModConfiguredFeatures.PATCH_CORNFLOWER, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_DANDELION_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_DANDELION, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_DANDELION_FOREST = placed(
-            ModConfiguredFeatures.PATCH_DANDELION, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_OXEYE_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_OXEYE, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_OXEYE_FOREST = placed(
-            ModConfiguredFeatures.PATCH_OXEYE, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_ALLIUM_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_ALLIUM, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_ALLIUM_FOREST = placed(
-            ModConfiguredFeatures.PATCH_ALLIUM, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_TULIPS_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_TULIPS, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_SHRUBS_FLOWERS_FOREST = placed(
-            ModConfiguredFeatures.PATCH_SHRUBS_FLOWERS, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-
-    // --- Зелёные кустики и подлесок («больше зелени» вместо пестроты) --------
-
-    public static final Holder<PlacedFeature> PATCH_LEAFY_SHRUB_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_LEAFY_SHRUB, VegetationPlacements.worldSurfaceSquaredWithCount(2));
-    public static final Holder<PlacedFeature> PATCH_LEAFY_SHRUB_FOREST = placed(
-            ModConfiguredFeatures.PATCH_LEAFY_SHRUB, VegetationPlacements.worldSurfaceSquaredWithCount(4));
-    public static final Holder<PlacedFeature> PATCH_WILD_SHRUB_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_WILD_SHRUB, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> PATCH_WILD_SHRUB_FOREST = placed(
-            ModConfiguredFeatures.PATCH_WILD_SHRUB, VegetationPlacements.worldSurfaceSquaredWithCount(3));
-    public static final Holder<PlacedFeature> PATCH_FERN_FOREST = placed(
-            ModConfiguredFeatures.PATCH_FERN, VegetationPlacements.worldSurfaceSquaredWithCount(3));
-    public static final Holder<PlacedFeature> PATCH_AZALEA_FOREST = placed(
-            ModConfiguredFeatures.PATCH_AZALEA, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-
-    // --- Кусты-шапки листвы (ровно один-два на чанк, «ландшафт глаже») -------
-
-    public static final Holder<PlacedFeature> BUSH_OAK_PLAINS = placed(
-            ModConfiguredFeatures.BUSH_OAK, VegetationPlacements.worldSurfaceSquaredWithCount(1));
-    public static final Holder<PlacedFeature> BUSH_OAK_FOREST = placed(
-            ModConfiguredFeatures.BUSH_OAK, VegetationPlacements.worldSurfaceSquaredWithCount(3));
 
     /** Редкие наши дубы на равнинах: попытка в среднем раз в 3 чанка (ванильные дубы остаются). */
     public static final Holder<PlacedFeature> TREES_IMPROVED_OAK_PLAINS = placed(
@@ -225,87 +117,109 @@ public class ModPlacedFeatures {
             ModConfiguredFeatures.GREAT_OAK,
             greatTreePlacement(RarityFilter.onAverageOnceEvery(9)));
 
-    public static final Holder<PlacedFeature> FALLEN_LOGS_PLAINS = placed(
-            ModConfiguredFeatures.FALLEN_OAK_LOG, fallenLogsPlacement(3));
-    public static final Holder<PlacedFeature> FALLEN_LOGS_FOREST = placed(
-            ModConfiguredFeatures.FALLEN_OAK_LOG, fallenLogsPlacement(2));
+    // --- Волна 8: наземные пятна и растения ---------------------------------
 
-    /** Короткие обломки 1-2 бревна — «мелкий мусор» между полными стволами. */
-    public static final Holder<PlacedFeature> LOGS_DEBRIS_PLAINS = placed(
-            ModConfiguredFeatures.LOG_DEBRIS, fallenLogsPlacement(3));
-    public static final Holder<PlacedFeature> LOGS_DEBRIS_FOREST = placed(
-            ModConfiguredFeatures.LOG_DEBRIS, fallenLogsPlacement(2));
+    /** Притоптанная земля: равнины count 3, лес count 2 (heightmap MOTION_BLOCKING, как у старых grass patches). */
+    public static final Holder<PlacedFeature> PATCH_TRAMPLED_DIRT_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_TRAMPLED_DIRT, groundPatchPlacement(3));
+    public static final Holder<PlacedFeature> PATCH_TRAMPLED_DIRT_FOREST = placed(
+            ModConfiguredFeatures.PATCH_TRAMPLED_DIRT, groundPatchPlacement(2));
 
-    /** Пеньки: реже упавших стволов (rarity 6 равнины / 4 лес). */
-    public static final Holder<PlacedFeature> STUMP_PLAINS = placed(
-            ModConfiguredFeatures.STUMP_OAK, fallenLogsPlacement(6));
-    public static final Holder<PlacedFeature> STUMP_FOREST = placed(
-            ModConfiguredFeatures.STUMP_OAK, fallenLogsPlacement(4));
+    /** Земля с цветами: равнины count 2, лес count 1. */
+    public static final Holder<PlacedFeature> PATCH_FLOWERING_DIRT_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_FLOWERING_DIRT, groundPatchPlacement(2));
+    public static final Holder<PlacedFeature> PATCH_FLOWERING_DIRT_FOREST = placed(
+            ModConfiguredFeatures.PATCH_FLOWERING_DIRT, groundPatchPlacement(1));
 
-    /**
-     * Проба рек: тростник по берегам (попытка раз в 3 чанка, сверх ванильного
-     * patch_sugar_cane, который уже есть в river/beach).
-     */
-    public static final Holder<PlacedFeature> PATCH_RIVER_REEDS = placed(
-            ModConfiguredFeatures.PATCH_RIVER_REEDS,
-            List.of(
-                    RarityFilter.onAverageOnceEvery(3),
-                    InSquarePlacement.spread(),
-                    HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING),
-                    BiomeFilter.biome()));
+    /** Лютик: разброс одиночками — равнины count 2, лес count 1. */
+    public static final Holder<PlacedFeature> PATCH_BUTTERCUP_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_BUTTERCUP,
+            VegetationPlacements.worldSurfaceSquaredWithCount(2));
+    public static final Holder<PlacedFeature> PATCH_BUTTERCUP_FOREST = placed(
+            ModConfiguredFeatures.PATCH_BUTTERCUP,
+            VegetationPlacements.worldSurfaceSquaredWithCount(1));
 
-    /**
-     * Проба рек: кувшинки на поверхности воды — размещение зеркалит ванильный
-     * patch_waterlily (count + WORLD_SURFACE_WG), count 3.
-     *
-     * @deprecated Волна 7: из RIVER кувшинки убраны (реки — только тростник); holder
-     * сохранён, в биомы не подключается. Озёра равнин/леса используют
-     * {@link #PATCH_LILY_PADS_PLAINS} / {@link #PATCH_LILY_PADS_FOREST}.
-     */
-    @Deprecated
-    public static final Holder<PlacedFeature> PATCH_LILY_PADS = placed(
-            ModConfiguredFeatures.PATCH_LILY_PADS,
-            List.of(
-                    CountPlacement.of(3),
-                    InSquarePlacement.spread(),
-                    HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
-                    BiomeFilter.biome()));
+    /** Ягодный куст: небольшие зоны-куртины — равнины rarity 3 + count 3, лес rarity 4 + count 2. */
+    public static final Holder<PlacedFeature> PATCH_BERRY_BUSH_ZONES_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_BERRY_BUSH_ZONES, rarePatchPlacement(3, 3));
+    public static final Holder<PlacedFeature> PATCH_BERRY_BUSH_ZONES_FOREST = placed(
+            ModConfiguredFeatures.PATCH_BERRY_BUSH_ZONES, rarePatchPlacement(4, 2));
 
     /**
-     * Кувшинки на внутренних водоёмах («озёрах») равнин: тот же placement, что и у
-     * речного patch_lily_pads (count + in_square + WORLD_SURFACE_WG + biome), count 1.
+     * Дубовый опад: ПОСЛЕ деревьев (feature ищет ствол/крону в колонке). Heightmap
+     * MOTION_BLOCKING_NO_LEAVES — origin это воздух над грунтом даже под кроной.
+     * Равнины count 6, лес count 10.
      */
-    public static final Holder<PlacedFeature> PATCH_LILY_PADS_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_LILY_PADS,
-            List.of(
-                    CountPlacement.of(1),
-                    InSquarePlacement.spread(),
-                    HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
-                    BiomeFilter.biome()));
+    public static final Holder<PlacedFeature> PATCH_OAK_LEAF_LITTER_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_OAK_LEAF_LITTER, leafLitterPlacement(6));
+    public static final Holder<PlacedFeature> PATCH_OAK_LEAF_LITTER_FOREST = placed(
+            ModConfiguredFeatures.PATCH_OAK_LEAF_LITTER, leafLitterPlacement(10));
 
-    /** Кувшинки на лесных водоёмах: копия placement равнин, count 1. */
-    public static final Holder<PlacedFeature> PATCH_LILY_PADS_FOREST = placed(
-            ModConfiguredFeatures.PATCH_LILY_PADS,
-            List.of(
-                    CountPlacement.of(1),
-                    InSquarePlacement.spread(),
-                    HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
-                    BiomeFilter.biome()));
+    /** Мелкие камешки: равнины count 2, лес count 1. */
+    public static final Holder<PlacedFeature> PATCH_PEBBLES_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_PEBBLES,
+            VegetationPlacements.worldSurfaceSquaredWithCount(2));
+    public static final Holder<PlacedFeature> PATCH_PEBBLES_FOREST = placed(
+            ModConfiguredFeatures.PATCH_PEBBLES,
+            VegetationPlacements.worldSurfaceSquaredWithCount(1));
+
+    /** Примятая трава: равнины count 3, лес count 1. */
+    public static final Holder<PlacedFeature> PATCH_TRAMPLED_GRASS_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_TRAMPLED_GRASS,
+            VegetationPlacements.worldSurfaceSquaredWithCount(3));
+    public static final Holder<PlacedFeature> PATCH_TRAMPLED_GRASS_FOREST = placed(
+            ModConfiguredFeatures.PATCH_TRAMPLED_GRASS,
+            VegetationPlacements.worldSurfaceSquaredWithCount(1));
+
+    /**
+     * Улучшенная высокая трава (существующий CF patch_tall_grass_variants):
+     * лес count 8, равнины — редкие островки rarity 3 + count 1.
+     */
+    public static final Holder<PlacedFeature> PATCH_IMPROVED_TALL_GRASS_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_TALL_GRASS_VARIANTS, rarePatchPlacement(3, 1));
+    public static final Holder<PlacedFeature> PATCH_IMPROVED_TALL_GRASS_FOREST = placed(
+            ModConfiguredFeatures.PATCH_TALL_GRASS_VARIANTS,
+            VegetationPlacements.worldSurfaceSquaredWithCount(8));
 
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
 
     /**
-     * Placement for the grass-block patches: {@code count} attempts per chunk, spread within
-     * the chunk, snapped to the motion-blocking heightmap (the feature itself re-samples the
-     * surface height for every column).
+     * Placement наземных replace-пятен (grass_block_patch): {@code count} попыток на чанк,
+     * разброс по чанку, heightmap MOTION_BLOCKING (фича сама пересчитывает поверхность
+     * для каждой колонки).
      */
-    private static List<PlacementModifier> grassPatchPlacement(int count) {
+    private static List<PlacementModifier> groundPatchPlacement(int count) {
         return List.of(
                 CountPlacement.of(count),
                 InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING),
+                BiomeFilter.biome());
+    }
+
+    /**
+     * Placement редких зон-куртин: rarity_filter + count, разброс по чанку,
+     * heightmap WORLD_SURFACE_WG (как у травянистых patches), biome-фильтр.
+     */
+    private static List<PlacementModifier> rarePatchPlacement(int rarity, int count) {
+        return List.of(
+                RarityFilter.onAverageOnceEvery(rarity),
+                CountPlacement.of(count),
+                InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
+                BiomeFilter.biome());
+    }
+
+    /**
+     * Placement дубового опада: origin обязан быть воздухом НАД ГРУНТОМ (в т.ч. под кроной),
+     * поэтому heightmap MOTION_BLOCKING_NO_LEAVES (листва не считается поверхностью).
+     */
+    private static List<PlacementModifier> leafLitterPlacement(int count) {
+        return List.of(
+                CountPlacement.of(count),
+                InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES),
                 BiomeFilter.biome());
     }
 
@@ -326,8 +240,6 @@ public class ModPlacedFeatures {
      * {@code tree_clearance(radius 2, low 7, core 1, total 12)}: ствол 2x2 + ближайшая
      * юбка кроны (5x5 у земли на 7 блоков) чисты от стволов/рельефа, выше —
      * тонкий коридор 3x3 (крона радиуса 4 смешивается с чужой листвой — это нормально).
-     * Вариант плана (3,7,1,12) на плотном лесу не дал ни одного героя за два прогона
-     * (0/4 регионов) — нижняя полоса сужена до radius 2.
      */
     private static List<PlacementModifier> greatTreePlacement(PlacementModifier attempts) {
         return List.of(
@@ -336,19 +248,6 @@ public class ModPlacedFeatures {
                 SurfaceWaterDepthFilter.forMaxDepth(0),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR),
                 new TreeClearancePlacement(2, 7, 1, 12),
-                BiomeFilter.biome());
-    }
-
-    /**
-     * Placement for the fallen-log decorations: one attempt on average every {@code rarity}
-     * chunks, spread within the chunk, on the world surface (foliage included), biome-filtered.
-     */
-    private static List<PlacementModifier> fallenLogsPlacement(int rarity) {
-        return List.of(
-                RarityFilter.onAverageOnceEvery(rarity),
-                InSquarePlacement.spread(),
-                HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE),
-                TreeClearancePlacement.logDecoration(),
                 BiomeFilter.biome());
     }
 

@@ -17,5 +17,15 @@
   "block.betterbiomes.fallen_oak_log_leafy": "Заросшее упавшее бревно",
   "block.betterbiomes.oak_log_slab": "Плита из дубового бревна",
   "block.betterbiomes.apple_oak_leaves": "Дубовая листва с яблоками",
+  "block.betterbiomes.trampled_dirt": "Притоптанная земля",
+  "block.betterbiomes.flowering_dirt": "Земля с цветами",
+  "block.betterbiomes.buttercup": "Лютик",
+  "block.betterbiomes.plains_berry_bush": "Куст с ягодами равнин",
+  "block.betterbiomes.oak_leaf_litter": "Дубовый опад",
+  "block.betterbiomes.pebbles": "Мелкие камешки",
+  "block.betterbiomes.trampled_grass": "Примятая трава",
+  "item.betterbiomes.plains_berries": "Ягоды равнин",
+  "entity.betterbiomes.buttercup_cow": "Лютиковая корова",
+  "item.betterbiomes.buttercup_cow_spawn_egg": "Яйцо призыва лютиковой коровы",
   "itemGroup.betterbiomes.tab": "Лучшие биомы"
 }

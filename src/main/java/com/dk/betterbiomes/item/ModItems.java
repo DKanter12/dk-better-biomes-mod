@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -36,6 +37,23 @@ public class ModItems {
     public static final Item OAK_ROOTS = registerBlockItem("oak_roots", ModBlocks.OAK_ROOTS);
     public static final Item LEAFY_SHRUB = registerBlockItem("leafy_shrub", ModBlocks.LEAFY_SHRUB);
     public static final Item WILD_SHRUB = registerBlockItem("wild_shrub", ModBlocks.WILD_SHRUB);
+
+    // --- Волна 8 ---
+    public static final Item TRAMPLED_DIRT = registerBlockItem("trampled_dirt", ModBlocks.TRAMPLED_DIRT);
+    public static final Item FLOWERING_DIRT = registerBlockItem("flowering_dirt", ModBlocks.FLOWERING_DIRT);
+    public static final Item BUTTERCUP = registerBlockItem("buttercup", ModBlocks.BUTTERCUP);
+    public static final Item PLAINS_BERRY_BUSH = registerBlockItem("plains_berry_bush", ModBlocks.PLAINS_BERRY_BUSH);
+    public static final Item OAK_LEAF_LITTER = registerBlockItem("oak_leaf_litter", ModBlocks.OAK_LEAF_LITTER);
+    public static final Item PEBBLES = registerBlockItem("pebbles", ModBlocks.PEBBLES);
+    public static final Item TRAMPLED_GRASS = registerBlockItem("trampled_grass", ModBlocks.TRAMPLED_GRASS);
+
+    /** Ягоды равнин: еда nutrition 2, saturation 0.4 (FoodProperties.Builder этого jar). */
+    public static final Item PLAINS_BERRIES = Registry.register(
+            BuiltInRegistries.ITEM, new ResourceLocation(BetterBiomesMod.MOD_ID, "plains_berries"),
+            new Item(new FabricItemSettings().food(new FoodProperties.Builder()
+                    .nutrition(2)
+                    .saturationMod(0.4F)
+                    .build())));
 
     private static Item registerBlockItem(String name, Block block) {
         return Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(BetterBiomesMod.MOD_ID, name),

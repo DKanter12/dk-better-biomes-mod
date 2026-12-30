@@ -46,6 +46,15 @@ public class ModCreativeModeTabs {
                     entries.accept(ModItems.OAK_ROOTS);
                     entries.accept(ModItems.LEAFY_SHRUB);
                     entries.accept(ModItems.WILD_SHRUB);
+                    // Волна 8
+                    entries.accept(ModItems.TRAMPLED_DIRT);
+                    entries.accept(ModItems.FLOWERING_DIRT);
+                    entries.accept(ModItems.BUTTERCUP);
+                    entries.accept(ModItems.PLAINS_BERRY_BUSH);
+                    entries.accept(ModItems.PLAINS_BERRIES);
+                    entries.accept(ModItems.OAK_LEAF_LITTER);
+                    entries.accept(ModItems.PEBBLES);
+                    entries.accept(ModItems.TRAMPLED_GRASS);
                 });
     }
 }

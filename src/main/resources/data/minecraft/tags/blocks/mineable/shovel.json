@@ -3,6 +3,8 @@
   "values": [
     "betterbiomes:lush_grass_block",
     "betterbiomes:dry_grass_block",
-    "betterbiomes:mossy_grass_block"
+    "betterbiomes:mossy_grass_block",
+    "betterbiomes:trampled_dirt",
+    "betterbiomes:flowering_dirt"
   ]
 }

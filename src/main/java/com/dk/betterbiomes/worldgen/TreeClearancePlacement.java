@@ -60,11 +60,6 @@ public class TreeClearancePlacement extends PlacementModifier {
         return new TreeClearancePlacement(2, 6, 1, 10);
     }
 
-    /** Лёгкая проверка для лежащих брёвен: достаточно чистых 3x3 на 2 блока в height. */
-    public static TreeClearancePlacement logDecoration() {
-        return new TreeClearancePlacement(1, 2, 0, 2);
-    }
-
     public static void register() {
         // Инициализация класса регистрирует TYPE.
     }

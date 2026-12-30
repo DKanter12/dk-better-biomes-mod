@@ -15,9 +15,13 @@
 			"com.dk.betterbiomes.BetterBiomesMod"
 		],
 		"client": [
-			"com.dk.betterbiomes.client.BetterBiomesClient"
+			"com.dk.betterbiomes.client.BetterBiomesClient",
+			"com.dk.betterbiomes.client.entity.EntityRenderersMod"
 		]
 	},
+	"mixins": [
+		"betterbiomes.mixins.json"
+	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~1.20.1",

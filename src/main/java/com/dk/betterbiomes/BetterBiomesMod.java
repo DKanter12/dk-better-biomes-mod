@@ -19,6 +19,8 @@ public class BetterBiomesMod implements ModInitializer {
         ModBlocks.register();
         ModItems.register();
         ModCreativeModeTabs.register();
+        com.dk.betterbiomes.entity.ModEntities.register();
+        com.dk.betterbiomes.entity.ModEntityItems.register();
 
         registerCompostables();
         registerFuel();
@@ -41,6 +43,11 @@ public class BetterBiomesMod implements ModInitializer {
         ComposterBlock.COMPOSTABLES.put(ModBlocks.LEAFY_SHRUB, 0.3F);
         ComposterBlock.COMPOSTABLES.put(ModBlocks.WILD_SHRUB, 0.3F);
         ComposterBlock.COMPOSTABLES.put(ModBlocks.APPLE_OAK_LEAVES, 0.3F);
+        // Волна 8
+        ComposterBlock.COMPOSTABLES.put(ModBlocks.BUTTERCUP, 0.65F);
+        ComposterBlock.COMPOSTABLES.put(ModBlocks.OAK_LEAF_LITTER, 0.3F);
+        ComposterBlock.COMPOSTABLES.put(ModBlocks.TRAMPLED_GRASS, 0.3F);
+        ComposterBlock.COMPOSTABLES.put(ModItems.PLAINS_BERRIES, 0.3F);
     }
 
     private static void registerFuel() {
@@ -66,5 +73,10 @@ public class BetterBiomesMod implements ModInitializer {
         flammable.add(ModBlocks.FALLEN_OAK_LOG, 5, 5);
         flammable.add(ModBlocks.FALLEN_OAK_LOG_LEAFY, 5, 20);
         flammable.add(ModBlocks.OAK_LOG_SLAB, 5, 5);
+        // Волна 8: опад и примятая трава горят как листва/трава, лютик как цветы.
+        // Куст ягод — как ванильный sweet_berry_bush: не горюч. Камешки/земля — не горят.
+        flammable.add(ModBlocks.BUTTERCUP, 60, 100);
+        flammable.add(ModBlocks.OAK_LEAF_LITTER, 60, 100);
+        flammable.add(ModBlocks.TRAMPLED_GRASS, 60, 100);
     }
 }

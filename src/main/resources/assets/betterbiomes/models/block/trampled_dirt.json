@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "betterbiomes:block/trampled_dirt_top",
+    "side": "betterbiomes:block/trampled_dirt_side",
+    "bottom": "minecraft:block/dirt"
+  }
+}

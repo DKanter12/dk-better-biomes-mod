@@ -5,7 +5,10 @@ import com.dk.betterbiomes.block.custom.AppleOakLeavesBlock;
 import com.dk.betterbiomes.block.custom.FallenLogBlock;
 import com.dk.betterbiomes.block.custom.FlowerCarpetBlock;
 import com.dk.betterbiomes.block.custom.GroundPlantBlock;
+import com.dk.betterbiomes.block.custom.OakLeafLitterBlock;
 import com.dk.betterbiomes.block.custom.OakRootsBlock;
+import com.dk.betterbiomes.block.custom.PebblesBlock;
+import com.dk.betterbiomes.block.custom.PlainsBerryBushBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffects;
@@ -76,6 +79,52 @@ public class ModBlocks {
             new TallGrassBlock(grassPlantProperties()));
     public static final Block WILD_SHRUB = registerBlock("wild_shrub",
             new TallGrassBlock(grassPlantProperties()));
+
+    // =====================================================================
+    // Волна 8: «обжитая» равнина — притоптанная земля, цветы, куст, опад
+    // =====================================================================
+
+    /**
+     * Притоптанная земля: куб (cube_bottom_top: top/side свои, bottom — ванильная dirt).
+     * Звук GRASS — блок заменяет травяной блок и остаётся «землёй с травой»;
+     * прочность 0.55 (между dirt 0.5 и grass_block 0.6), копается лопатой.
+     */
+    public static final Block TRAMPLED_DIRT = registerBlock("trampled_dirt",
+            new Block(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.55F).sound(SoundType.GRASS)));
+
+    /** Земля с цветами: куб, «достаточно дефолтная, только с цветочками». */
+    public static final Block FLOWERING_DIRT = registerBlock("flowering_dirt",
+            new Block(BlockBehaviour.Properties.of().mapColor(MapColor.GRASS).strength(0.6F).sound(SoundType.GRASS)));
+
+    /** Лютик: жёлтый цветок (cross), эффект насыщенности 4 с. */
+    public static final Block BUTTERCUP = registerBlock("buttercup",
+            new FlowerBlock(MobEffects.SATURATION, 4, grassPlantProperties()));
+
+    /**
+     * Куст с ягодами равнин: по образцу ванильного sweet_berry_bush (age 0-3, рост на
+     * random tick, сбор 1-2 ягод на age 2-3). Без offset (у ванильного куста нет),
+     * звук SWEET_BERRY_BUSH, randomTicks обязателен для роста.
+     */
+    public static final Block PLAINS_BERRY_BUSH = registerBlock("plains_berry_bush",
+            new PlainsBerryBushBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission()
+                    .randomTicks().strength(0.4F).sound(SoundType.SWEET_BERRY_BUSH)));
+
+    /** Дубовый опад: плоский слой 1px (как moss carpet, но тоньше), опора — только грунт. */
+    public static final Block OAK_LEAF_LITTER = registerBlock("oak_leaf_litter",
+            new OakLeafLitterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission()
+                    .instabreak().sound(SoundType.GRASS)));
+
+    /** Мелкие камешки: плоский слой 2px, опора — грунт/гравий/камень, звук GRAVEL. */
+    public static final Block PEBBLES = registerBlock("pebbles",
+            new PebblesBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noCollission()
+                    .instabreak().sound(SoundType.GRAVEL)));
+
+    /**
+     * Примятая трава: низкий крест (shape 2..14 x 0..6), запечённый приглушённо-зелёный
+     * цвет (#6E8F4A диапазон, БЕЗ biome-tint), offset XZ, replaceable.
+     */
+    public static final Block TRAMPLED_GRASS = registerBlock("trampled_grass",
+            new GroundPlantBlock(Block.box(2.0D, 0.0D, 2.0D, 14.0D, 6.0D, 14.0D), grassPlantProperties()));
 
     private static BlockBehaviour.Properties grassPlantProperties() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak()

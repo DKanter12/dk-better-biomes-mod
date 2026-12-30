@@ -27,7 +27,14 @@ public class BetterBiomesClient implements ClientModInitializer {
                 ModBlocks.WILD_SHRUB,
                 ModBlocks.LUSH_GRASS_BLOCK,
                 ModBlocks.DRY_GRASS_BLOCK,
-                ModBlocks.MOSSY_GRASS_BLOCK);
+                ModBlocks.MOSSY_GRASS_BLOCK,
+                // Волна 8: растения/литтер/камешки/куст — cutout (прозрачные пиксели).
+                // trampled_dirt/flowering_dirt — полные кубы, cutout НЕ нужен.
+                ModBlocks.BUTTERCUP,
+                ModBlocks.PLAINS_BERRY_BUSH,
+                ModBlocks.OAK_LEAF_LITTER,
+                ModBlocks.PEBBLES,
+                ModBlocks.TRAMPLED_GRASS);
 
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.APPLE_OAK_LEAVES, RenderType.cutoutMipped());
 
