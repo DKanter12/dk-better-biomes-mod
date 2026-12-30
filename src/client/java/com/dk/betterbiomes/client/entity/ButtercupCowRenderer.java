@@ -9,7 +9,9 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Рендер лютиковой коровы: стандартная модель коровы + своя текстура.
+ * Рендер лютиковой коровы: стандартная модель коровы + своя текстура
+ * + объёмные лютики на спине/макушке (ButtercupFlowerLayer, по образцу
+ * ванильного MushroomCowMushroomLayer у муушрума).
  */
 public class ButtercupCowRenderer extends MobRenderer<ButtercupCow, CowModel<ButtercupCow>> {
 
@@ -18,6 +20,7 @@ public class ButtercupCowRenderer extends MobRenderer<ButtercupCow, CowModel<But
 
     public ButtercupCowRenderer(EntityRendererProvider.Context context) {
         super(context, new CowModel<>(context.bakeLayer(ModelLayers.COW)), 0.7F);
+        this.addLayer(new ButtercupFlowerLayer(this, context.getBlockRenderDispatcher()));
     }
 
     @Override
