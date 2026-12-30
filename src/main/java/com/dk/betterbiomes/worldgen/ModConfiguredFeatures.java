@@ -383,8 +383,11 @@ public class ModConfiguredFeatures {
                                                        int crownRadius,
                                                        TwoLayersFeatureSize minimumSize) {
         // Обычная листва ставится persistent=true (не осыпается никогда; distance для неё —
-        // косметика), яблочная — Name-only (осыпается по ванильному правилу при удалении ствола
-        // и роняет яблоки). Тот же расклад обязан быть в JSON CF (1:1).
+        // косметика), яблочная — distance=7, persistent=false (ровно дефолт блока; осыпается по
+        // ванильному правилу при удалении ствола и роняет яблоки). Взрывные яблочные клетки на
+        // истинном расстоянии >= 7 от ствола подавляет WideCrownFoliagePlacer: дальние клетки он
+        // меняет на persistent-дуб, а связность кроны гарантирует, что остальным distance
+        // пересчитает TreeFeature.updateLeaves. Тот же расклад обязан быть в JSON CF (1:1).
         WeightedStateProvider foliageProvider = new WeightedStateProvider(
                 SimpleWeightedRandomList.<BlockState>builder()
                         .add(persistentOakLeaves(), plainLeavesWeight)

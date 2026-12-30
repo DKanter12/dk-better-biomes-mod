@@ -33,7 +33,12 @@
         },
         {
           "data": {
-            "Name": "betterbiomes:apple_oak_leaves"
+            "Name": "betterbiomes:apple_oak_leaves",
+            "Properties": {
+              "distance": "7",
+              "persistent": "false",
+              "waterlogged": "false"
+            }
           },
           "weight": 40
         }
