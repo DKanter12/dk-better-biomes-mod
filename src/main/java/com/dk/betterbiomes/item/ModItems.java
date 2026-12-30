@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.Block;
 
 public class ModItems {
 
+    public static final Item SAPPHIRE = registerItem("sapphire", new Item(new Item.Properties()));
+
     public static final Item LUSH_GRASS_BLOCK = registerBlockItem("lush_grass_block", ModBlocks.LUSH_GRASS_BLOCK);
     public static final Item DRY_GRASS_BLOCK = registerBlockItem("dry_grass_block", ModBlocks.DRY_GRASS_BLOCK);
     public static final Item MOSSY_GRASS_BLOCK = registerBlockItem("mossy_grass_block", ModBlocks.MOSSY_GRASS_BLOCK);
