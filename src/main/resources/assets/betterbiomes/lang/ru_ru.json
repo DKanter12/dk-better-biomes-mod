@@ -28,7 +28,5 @@
   "entity.betterbiomes.buttercup_cow": "Лютиковая корова",
   "item.betterbiomes.buttercup_cow_spawn_egg": "Яйцо призыва лютиковой коровы",
   "itemGroup.betterbiomes.tab": "Лучшие биомы",
-  "block.betterbiomes.plains_bush": "Равнинный куст",
-  "item.betterbiomes.sapphire": "Сапфир"
-
+  "block.betterbiomes.plains_bush": "Равнинный куст"
 }
