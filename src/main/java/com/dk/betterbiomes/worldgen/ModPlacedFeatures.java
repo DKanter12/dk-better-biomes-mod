@@ -35,11 +35,22 @@ import java.util.List;
  * {@code patch_oak_leaf_litter_plains}, {@code patch_oak_leaf_litter_forest},
  * {@code patch_pebbles_plains}, {@code patch_pebbles_forest},
  * {@code patch_trampled_grass_plains}, {@code patch_trampled_grass_forest},
- * {@code patch_improved_tall_grass_plains}, {@code patch_improved_tall_grass_forest}.
+ * {@code patch_improved_tall_grass_plains}, {@code patch_improved_tall_grass_forest},
+ * {@code patch_poppy_plains}, {@code patch_poppy_forest}, {@code patch_cornflower_plains},
+ * {@code patch_cornflower_forest}, {@code patch_dandelion_plains}, {@code patch_dandelion_forest},
+ * {@code patch_oxeye_plains}, {@code patch_oxeye_forest}, {@code patch_allium_forest},
+ * {@code patch_plains_bush_plains}, {@code patch_plains_bush_forest}.
  *
  * <p><b>Волна 8:</b> PF старой декорации (grass patches, люпины, ковры, пшеница, корни,
  * кустики, папоротник/азалия, цветы, кусты-шапки, упавшие брёвна/пни/обломки, тростник,
  * кувшинки) удалены вместе с JSON — в генерации остались только деревья и новая декорация.
+ *
+ * <p><b>Волна 9 (§6):</b> равнина — простор с небольшими естественными группами, лес —
+ * неравномерная трава + акценты, ничего «через каждый блок». Цвета вернулись МАЛЕНЬКИМИ
+ * РЕДКИМИ куртинами: plains poppy/cornflower/dandelion/oxeye = count 1 + rarity_filter(2);
+ * forest то же + allium count 1 без rarity; тюльпаны и равнинный allium НЕ возвращены.
+ * Ягодные зоны реже и компактнее, улучшенная трава в лесу count 6, земляные пятна и
+ * камешки реже, добавлен куст без ягод {@code patch_plains_bush}.
  *
  * <p>Example ({@code trees_improved_oak_plains.json}):
  * <pre>{@code
@@ -84,6 +95,18 @@ public class ModPlacedFeatures {
     public static final ResourceKey<PlacedFeature> PATCH_TRAMPLED_GRASS_FOREST_KEY = placedKey("patch_trampled_grass_forest");
     public static final ResourceKey<PlacedFeature> PATCH_IMPROVED_TALL_GRASS_PLAINS_KEY = placedKey("patch_improved_tall_grass_plains");
     public static final ResourceKey<PlacedFeature> PATCH_IMPROVED_TALL_GRASS_FOREST_KEY = placedKey("patch_improved_tall_grass_forest");
+    // Волна 9 (§6): редкие маленькие куртины цветов + куст без ягод
+    public static final ResourceKey<PlacedFeature> PATCH_POPPY_PLAINS_KEY = placedKey("patch_poppy_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_POPPY_FOREST_KEY = placedKey("patch_poppy_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_CORNFLOWER_PLAINS_KEY = placedKey("patch_cornflower_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_CORNFLOWER_FOREST_KEY = placedKey("patch_cornflower_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_DANDELION_PLAINS_KEY = placedKey("patch_dandelion_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_DANDELION_FOREST_KEY = placedKey("patch_dandelion_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_OXEYE_PLAINS_KEY = placedKey("patch_oxeye_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_OXEYE_FOREST_KEY = placedKey("patch_oxeye_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_ALLIUM_FOREST_KEY = placedKey("patch_allium_forest");
+    public static final ResourceKey<PlacedFeature> PATCH_PLAINS_BUSH_PLAINS_KEY = placedKey("patch_plains_bush_plains");
+    public static final ResourceKey<PlacedFeature> PATCH_PLAINS_BUSH_FOREST_KEY = placedKey("patch_plains_bush_forest");
 
     // ---------------------------------------------------------------------
     // In-code placed feature definitions (direct holders)
@@ -119,17 +142,17 @@ public class ModPlacedFeatures {
 
     // --- Волна 8: наземные пятна и растения ---------------------------------
 
-    /** Притоптанная земля: равнины count 3, лес count 2 (heightmap MOTION_BLOCKING, как у старых grass patches). */
+    /** Притоптанная земля: равнины count 2, лес count 1 (волна 9 реже; heightmap MOTION_BLOCKING). */
     public static final Holder<PlacedFeature> PATCH_TRAMPLED_DIRT_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_TRAMPLED_DIRT, groundPatchPlacement(3));
-    public static final Holder<PlacedFeature> PATCH_TRAMPLED_DIRT_FOREST = placed(
             ModConfiguredFeatures.PATCH_TRAMPLED_DIRT, groundPatchPlacement(2));
+    public static final Holder<PlacedFeature> PATCH_TRAMPLED_DIRT_FOREST = placed(
+            ModConfiguredFeatures.PATCH_TRAMPLED_DIRT, groundPatchPlacement(1));
 
-    /** Земля с цветами: равнины count 2, лес count 1. */
+    /** Земля с цветами: равнины count 1, лес count 1 + rarity_filter(2) (волна 9 реже). */
     public static final Holder<PlacedFeature> PATCH_FLOWERING_DIRT_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_FLOWERING_DIRT, groundPatchPlacement(2));
-    public static final Holder<PlacedFeature> PATCH_FLOWERING_DIRT_FOREST = placed(
             ModConfiguredFeatures.PATCH_FLOWERING_DIRT, groundPatchPlacement(1));
+    public static final Holder<PlacedFeature> PATCH_FLOWERING_DIRT_FOREST = placed(
+            ModConfiguredFeatures.PATCH_FLOWERING_DIRT, rareGroundPatchPlacement(2, 1));
 
     /** Лютик: разброс одиночками — равнины count 2, лес count 1. */
     public static final Holder<PlacedFeature> PATCH_BUTTERCUP_PLAINS = placed(
@@ -139,29 +162,29 @@ public class ModPlacedFeatures {
             ModConfiguredFeatures.PATCH_BUTTERCUP,
             VegetationPlacements.worldSurfaceSquaredWithCount(1));
 
-    /** Ягодный куст: небольшие зоны-куртины — равнины rarity 3 + count 3, лес rarity 4 + count 2. */
+    /** Ягодный куст (волна 9: зоны компактнее и реже, между ними пусто):
+     *  равнины rarity 5 + count 2, лес rarity 6 + count 3 (count 3 — корректирующая
+     *  итерация: с count 2 было ~13.6/6400 при коридоре 15-35). */
     public static final Holder<PlacedFeature> PATCH_BERRY_BUSH_ZONES_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_BERRY_BUSH_ZONES, rarePatchPlacement(3, 3));
+            ModConfiguredFeatures.PATCH_BERRY_BUSH_ZONES, rarePatchPlacement(5, 2));
     public static final Holder<PlacedFeature> PATCH_BERRY_BUSH_ZONES_FOREST = placed(
-            ModConfiguredFeatures.PATCH_BERRY_BUSH_ZONES, rarePatchPlacement(4, 2));
+            ModConfiguredFeatures.PATCH_BERRY_BUSH_ZONES, rarePatchPlacement(6, 3));
 
     /**
      * Дубовый опад: ПОСЛЕ деревьев (feature ищет ствол/крону в колонке). Heightmap
      * MOTION_BLOCKING_NO_LEAVES — origin это воздух над грунтом даже под кроной.
-     * Равнины count 6, лес count 10.
+     * Равнины count 4, лес count 8 (волна 9: чуть реже).
      */
     public static final Holder<PlacedFeature> PATCH_OAK_LEAF_LITTER_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_OAK_LEAF_LITTER, leafLitterPlacement(6));
+            ModConfiguredFeatures.PATCH_OAK_LEAF_LITTER, leafLitterPlacement(4));
     public static final Holder<PlacedFeature> PATCH_OAK_LEAF_LITTER_FOREST = placed(
-            ModConfiguredFeatures.PATCH_OAK_LEAF_LITTER, leafLitterPlacement(10));
+            ModConfiguredFeatures.PATCH_OAK_LEAF_LITTER, leafLitterPlacement(8));
 
-    /** Мелкие камешки: равнины count 2, лес count 1. */
+    /** Мелкие камешки (волна 9 реже): равнины и лес — rarity 2 + count 1. */
     public static final Holder<PlacedFeature> PATCH_PEBBLES_PLAINS = placed(
-            ModConfiguredFeatures.PATCH_PEBBLES,
-            VegetationPlacements.worldSurfaceSquaredWithCount(2));
+            ModConfiguredFeatures.PATCH_PEBBLES, rarePatchPlacement(2, 1));
     public static final Holder<PlacedFeature> PATCH_PEBBLES_FOREST = placed(
-            ModConfiguredFeatures.PATCH_PEBBLES,
-            VegetationPlacements.worldSurfaceSquaredWithCount(1));
+            ModConfiguredFeatures.PATCH_PEBBLES, rarePatchPlacement(2, 1));
 
     /** Примятая трава: равнины count 3, лес count 1. */
     public static final Holder<PlacedFeature> PATCH_TRAMPLED_GRASS_PLAINS = placed(
@@ -173,13 +196,47 @@ public class ModPlacedFeatures {
 
     /**
      * Улучшенная высокая трава (существующий CF patch_tall_grass_variants):
-     * лес count 8, равнины — редкие островки rarity 3 + count 1.
+     * лес count 6 (волна 9: не перекрывать землю), равнины — редкие островки rarity 3 + count 1.
      */
     public static final Holder<PlacedFeature> PATCH_IMPROVED_TALL_GRASS_PLAINS = placed(
             ModConfiguredFeatures.PATCH_TALL_GRASS_VARIANTS, rarePatchPlacement(3, 1));
     public static final Holder<PlacedFeature> PATCH_IMPROVED_TALL_GRASS_FOREST = placed(
             ModConfiguredFeatures.PATCH_TALL_GRASS_VARIANTS,
-            VegetationPlacements.worldSurfaceSquaredWithCount(8));
+            VegetationPlacements.worldSurfaceSquaredWithCount(6));
+
+    // --- Волна 9 (§6): цветы маленькими редкими куртинами + куст без ягод --------
+
+    /**
+     * Цветы равнин: count 1 + rarity_filter(2) на ВСЕ flower-PF — группы есть, но не везде;
+     * между куртинами открытые пространства. Тюльпаны/allium на равнинах не возвращаются.
+     */
+    public static final Holder<PlacedFeature> PATCH_POPPY_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_POPPY, rarePatchPlacement(2, 1));
+    public static final Holder<PlacedFeature> PATCH_CORNFLOWER_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_CORNFLOWER, rarePatchPlacement(2, 1));
+    public static final Holder<PlacedFeature> PATCH_DANDELION_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_DANDELION, rarePatchPlacement(2, 1));
+    public static final Holder<PlacedFeature> PATCH_OXEYE_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_OXEYE, rarePatchPlacement(2, 1));
+
+    /** Цветы леса: те же rarity 2 + count 1; allium — лесной акцент count 1 без rarity. */
+    public static final Holder<PlacedFeature> PATCH_POPPY_FOREST = placed(
+            ModConfiguredFeatures.PATCH_POPPY, rarePatchPlacement(2, 1));
+    public static final Holder<PlacedFeature> PATCH_CORNFLOWER_FOREST = placed(
+            ModConfiguredFeatures.PATCH_CORNFLOWER, rarePatchPlacement(2, 1));
+    public static final Holder<PlacedFeature> PATCH_DANDELION_FOREST = placed(
+            ModConfiguredFeatures.PATCH_DANDELION, rarePatchPlacement(2, 1));
+    public static final Holder<PlacedFeature> PATCH_OXEYE_FOREST = placed(
+            ModConfiguredFeatures.PATCH_OXEYE, rarePatchPlacement(2, 1));
+    public static final Holder<PlacedFeature> PATCH_ALLIUM_FOREST = placed(
+            ModConfiguredFeatures.PATCH_ALLIUM,
+            VegetationPlacements.worldSurfaceSquaredWithCount(1));
+
+    /** Куст без ягод: равнины rarity_filter(4) + count 2, лес rarity_filter(5) + count 2. */
+    public static final Holder<PlacedFeature> PATCH_PLAINS_BUSH_PLAINS = placed(
+            ModConfiguredFeatures.PATCH_PLAINS_BUSH, rarePatchPlacement(4, 2));
+    public static final Holder<PlacedFeature> PATCH_PLAINS_BUSH_FOREST = placed(
+            ModConfiguredFeatures.PATCH_PLAINS_BUSH, rarePatchPlacement(5, 2));
 
     // ---------------------------------------------------------------------
     // Helpers
@@ -192,6 +249,17 @@ public class ModPlacedFeatures {
      */
     private static List<PlacementModifier> groundPatchPlacement(int count) {
         return List.of(
+                CountPlacement.of(count),
+                InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING),
+                BiomeFilter.biome());
+    }
+
+    /** То же, что {@link #groundPatchPlacement(int)}, но с rarity_filter (волна 9: лесная
+     *  цветущая земля — не в каждом чанке). */
+    private static List<PlacementModifier> rareGroundPatchPlacement(int rarity, int count) {
+        return List.of(
+                RarityFilter.onAverageOnceEvery(rarity),
                 CountPlacement.of(count),
                 InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING),

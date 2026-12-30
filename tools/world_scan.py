@@ -181,6 +181,7 @@ BLOCK_COLORS = {
     "betterbiomes:flowering_dirt": (0x7C, 0x8C, 0x4E),
     "betterbiomes:buttercup": (0xE8, 0xC8, 0x30),
     "betterbiomes:plains_berry_bush": (0x5A, 0x7C, 0x36),
+    "betterbiomes:plains_bush": (0x4C, 0x74, 0x30),
     "betterbiomes:oak_leaf_litter": (0x78, 0x78, 0x40),
     "betterbiomes:pebbles": (0x8C, 0x8C, 0x8A),
     "betterbiomes:trampled_grass": (0x6E, 0x8F, 0x4A),
@@ -222,6 +223,8 @@ WAVE8_NEW = [
     "betterbiomes:buttercup", "betterbiomes:plains_berry_bush",
     "betterbiomes:oak_leaf_litter", "betterbiomes:pebbles",
     "betterbiomes:trampled_grass",
+    # волна 9 (§6): куст без ягод
+    "betterbiomes:plains_bush",
 ]
 # волна 8: старая декорация, убранная из генерации (на поверхности её быть не должно)
 OLD_DECOR = [
@@ -242,6 +245,8 @@ PLANTS = set(OUR_TALL_GRASS) | set(OUR_SHRUBS) | {
     "betterbiomes:buttercup", "betterbiomes:plains_berry_bush",
     "betterbiomes:oak_leaf_litter", "betterbiomes:pebbles",
     "betterbiomes:trampled_grass",
+    # волна 9 (§6)
+    "betterbiomes:plains_bush",
 }
 # лиственные блоки для проверки самоопадания (distance=7, persistent=false)
 LEAF_BLOCKS = {"minecraft:oak_leaves", "betterbiomes:apple_oak_leaves"}
@@ -406,6 +411,8 @@ def main():
     target_cols = 0
     target_flowers = collections.Counter()
     target_bb = collections.Counter()
+    tg_forest = 0            # волна 9: наша высокая трава отдельно по биомам
+    tg_plains = 0
     bush_candidates = []     # (x, z) — колонны oak_leaves 1..2 прямо над землёй
     # диагностика волны 4
     hanging = []             # (x, z, y, name, below) — наши растения без почвенной опоры
@@ -491,6 +498,11 @@ def main():
                                     target_flowers[n] += 1
                                 elif n.startswith('betterbiomes:'):
                                     target_bb[n] += 1
+                                if n in OUR_TALL_GRASS:
+                                    if 'forest' in bi:
+                                        tg_forest += 1
+                                    elif 'plains' in bi:
+                                        tg_plains += 1
                             if n == 'minecraft:lily_pad':
                                 if bi and 'river' in bi:
                                     lily_river += 1
@@ -699,10 +711,12 @@ def main():
         if c:
             print('    %-38s %6d  (~%d/6400 cols)' % (n, c, round(c * per)))
             tot_fl += c
-    print('    TOTAL flowers (инфо, волна 8: наши куртины цветов убраны): %d  (~%d/6400 cols)'
+    print('    TOTAL flowers (куртины, волна 9: коридор 40-90/6400 cols): %d  (~%d/6400 cols)'
           % (tot_fl, round(tot_fl * per)))
     tg = sum(target_bb.get(n, 0) for n in OUR_TALL_GRASS)
     print('  our tall grass blocks (инфо): %d  (~%d/6400 cols)' % (tg, round(tg * per)))
+    print('    из них ЛЕС: %d (~%d/6400 cols, коридор 900-1500), РАВНИНЫ: %d (~%d/6400)'
+          % (tg_forest, round(tg_forest * per), tg_plains, round(tg_plains * per)))
     for n in ('betterbiomes:pink_lupine', 'betterbiomes:violet_lupine',
               'betterbiomes:pink_flower_carpet', 'betterbiomes:white_flower_carpet',
               'betterbiomes:wheat_sheaf', 'betterbiomes:oak_roots',

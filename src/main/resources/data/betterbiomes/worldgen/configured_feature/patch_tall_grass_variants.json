@@ -2,7 +2,7 @@
   "type": "minecraft:random_patch",
   "config": {
     "post_place_step": 0,
-    "tries": 48,
+    "tries": 40,
     "xz_spread": 7,
     "y_spread": 1,
     "feature": {

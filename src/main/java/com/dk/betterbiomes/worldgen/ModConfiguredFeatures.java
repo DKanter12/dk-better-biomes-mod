@@ -55,12 +55,22 @@ import java.util.List;
  * только деревья и высокая трава, добавлены: притоптанная/цветущая земля, лютик, ягодный куст,
  * дубовый опад, камешки, примятая трава.
  *
+ * <p><b>Волна 9 (§6):</b> равнина — простор с небольшими естественными группами, лес —
+ * неравномерная улучшенная трава + акценты. Возвращены цветы МАЛЕНЬКИМИ РЕДКИМИ куртинами
+ * (tries 3, xz 2 — poppy/cornflower/dandelion/oxeye + allium только в лесу; тюльпаны не
+ * возвращаются; tries 5 из ТЗ давал ~114/6400 при коридоре 40-90 — корректирующая итерация),
+ * добавлен куст без ягод {@code patch_plains_bush}; ягодные зоны компактнее
+ * и реже (tries 8, xz 3; лес count 3 — итерация по коридору 15-35), улучшенная трава тише
+ * (tries 40), земляные пятна реже (chance 0.6/0.5).
+ *
  * <p>For the biome wiring in {@link ModBiomeModifications} to resolve, matching JSON files must
  * exist under {@code data/betterbiomes/worldgen/configured_feature/} with exactly these ids:
  * {@code improved_oak}, {@code apple_oak}, {@code great_apple_oak}, {@code great_oak},
  * {@code patch_tall_grass_variants}, {@code patch_trampled_dirt}, {@code patch_flowering_dirt},
  * {@code patch_buttercup}, {@code patch_berry_bush_zones}, {@code patch_oak_leaf_litter},
- * {@code patch_pebbles}, {@code patch_trampled_grass}.
+ * {@code patch_pebbles}, {@code patch_trampled_grass}, {@code patch_poppy},
+ * {@code patch_cornflower}, {@code patch_dandelion}, {@code patch_oxeye}, {@code patch_allium},
+ * {@code patch_plains_bush}.
  */
 public class ModConfiguredFeatures {
 
@@ -94,6 +104,13 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_OAK_LEAF_LITTER_KEY = configuredKey("patch_oak_leaf_litter");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_PEBBLES_KEY = configuredKey("patch_pebbles");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_TRAMPLED_GRASS_KEY = configuredKey("patch_trampled_grass");
+    // Волна 9 (§6): цветы маленькими редкими куртинами + куст без ягод
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_POPPY_KEY = configuredKey("patch_poppy");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_CORNFLOWER_KEY = configuredKey("patch_cornflower");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_DANDELION_KEY = configuredKey("patch_dandelion");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_OXEYE_KEY = configuredKey("patch_oxeye");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_ALLIUM_KEY = configuredKey("patch_allium");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_PLAINS_BUSH_KEY = configuredKey("patch_plains_bush");
 
     // ---------------------------------------------------------------------
     // In-code configured feature definitions (direct holders)
@@ -133,9 +150,10 @@ public class ModConfiguredFeatures {
     public static final Holder<ConfiguredFeature<?, ?>> GREAT_OAK = Holder.direct(
             new ConfiguredFeature<>(Feature.TREE, greatOakConfiguration(6, 2, 92, 8, 0.02F)));
 
-    /** Три вида высокой травы (одинаковый цвет, разные расположения пикселей), плотная куртина. */
+    /** Три вида высокой травы (одинаковый цвет, разные расположения пикселей), плотная куртина.
+     *  Волна 9: tries 48 → 40 — трава не должна перекрывать землю. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_TALL_GRASS_VARIANTS = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(48, 7, 1,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(40, 7, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
                                     .add(ModBlocks.LUSH_TALL_GRASS.defaultBlockState(), 45)
@@ -145,21 +163,22 @@ public class ModConfiguredFeatures {
 
     // --- Волна 8: «обжитая» равнина -----------------------------------------
 
-    /** Притоптанная земля: replace-пятна grass_block (radius 2, chance 0.8). */
+    /** Притоптанная земля: replace-пятна grass_block (radius 2, chance 0.6 — волна 9 реже). */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_TRAMPLED_DIRT =
-            grassPatch(ModBlocks.TRAMPLED_DIRT, 2, 0.8F);
+            grassPatch(ModBlocks.TRAMPLED_DIRT, 2, 0.6F);
 
-    /** Земля с цветами: тот же replace-feature (radius 2, chance 0.7). */
+    /** Земля с цветами: тот же replace-feature (radius 2, chance 0.5 — волна 9 реже). */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_FLOWERING_DIRT =
-            grassPatch(ModBlocks.FLOWERING_DIRT, 2, 0.7F);
+            grassPatch(ModBlocks.FLOWERING_DIRT, 2, 0.5F);
 
     /** Лютик: редкие одиночки (random_patch tries 6, xz 8, y 1). */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_BUTTERCUP = simplePatch(
             ModBlocks.BUTTERCUP.defaultBlockState(), 6, 8, 1);
 
-    /** Ягодный куст: зоны-куртины (random_patch tries 10, xz 4, y 1), сажаем age 0. */
+    /** Ягодный куст: зоны-куртины (волна 9: компактнее — random_patch tries 8, xz 3, y 1),
+     *  сажаем age 0. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_BERRY_BUSH_ZONES = simplePatch(
-            ModBlocks.PLAINS_BERRY_BUSH.defaultBlockState(), 10, 4, 1);
+            ModBlocks.PLAINS_BERRY_BUSH.defaultBlockState(), 8, 3, 1);
 
     /** Дубовый опад: собственный feature (ствол/крона/соседний опад + цепочка). */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_OAK_LEAF_LITTER = Holder.direct(
@@ -172,6 +191,30 @@ public class ModConfiguredFeatures {
     /** Примятая трава: random_patch tries 12, xz 5, y 1. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_TRAMPLED_GRASS = simplePatch(
             ModBlocks.TRAMPLED_GRASS.defaultBlockState(), 12, 5, 1);
+
+    // --- Волна 9 (§6): цветы МАЛЕНЬКИМИ РЕДКИМИ куртинами + куст без ягод --------
+
+    /**
+     * Куртина ванильных цветов: random_patch tries 3, xz_spread 2, y_spread 1 — маленькая
+     * редкая группа с открытыми пространствами вокруг (итерация корректировки по коридору
+     * world_scan 40-90/6400: с tries 5 суммарно выходило ~114/6400). Тот же inline-фильтр
+     * «воздух + не на листве/бревне», что и у прочих травянистых patches.
+     */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_POPPY = simplePatch(
+            Blocks.POPPY.defaultBlockState(), 3, 2, 1);
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_CORNFLOWER = simplePatch(
+            Blocks.CORNFLOWER.defaultBlockState(), 3, 2, 1);
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_DANDELION = simplePatch(
+            Blocks.DANDELION.defaultBlockState(), 3, 2, 1);
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_OXEYE = simplePatch(
+            Blocks.OXEYE_DAISY.defaultBlockState(), 3, 2, 1);
+    /** Аллиум — только лесной акцент (на равнинах тюльпаны/аллиум не возвращаются). */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_ALLIUM = simplePatch(
+            Blocks.ALLIUM.defaultBlockState(), 3, 2, 1);
+
+    /** Куст без ягод (декоративный вариант ягодного куста): random_patch tries 6, xz 3, y 1. */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_PLAINS_BUSH = simplePatch(
+            ModBlocks.PLAINS_BUSH.defaultBlockState(), 6, 3, 1);
 
     // ---------------------------------------------------------------------
     // Helpers

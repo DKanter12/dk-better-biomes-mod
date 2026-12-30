@@ -28,6 +28,11 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
  * ПОСЛЕ деревьев) → наземные пятна → растения. Ванильные деревья биомов не тронуты.
  * addSpawn мобов — не здесь (зона ответственности моб-агента).
  *
+ * <p><b>Волна 9 (§6):</b> добавлены редкие маленькие куртины ванильных цветов
+ * (poppy/cornflower/dandelion/oxeye в обоих биомах, allium только в лесу; тюльпаны не
+ * возвращены) и куст без ягод {@code patch_plains_bush}. Люпины/ковры НЕ возвращены —
+ * «пестрота» остаётся пониженной (метрика «старая декорация == 0»).
+ *
  * <p>Called from the mod initializer (after {@link ModWorldGen#init()}).
  */
 public class ModBiomeModifications {
@@ -48,7 +53,13 @@ public class ModBiomeModifications {
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_FLOWERING_DIRT_PLAINS_KEY);
         // Растения
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_BUTTERCUP_PLAINS_KEY);
+        // Волна 9 (§6): редкие маленькие куртины цветов (тюльпаны/allium на равнинах — нет)
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_POPPY_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_CORNFLOWER_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_DANDELION_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_OXEYE_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_BERRY_BUSH_ZONES_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_PLAINS_BUSH_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_PEBBLES_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_TRAMPLED_GRASS_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_IMPROVED_TALL_GRASS_PLAINS_KEY);
@@ -66,7 +77,14 @@ public class ModBiomeModifications {
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_FLOWERING_DIRT_FOREST_KEY);
         // Растения
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_BUTTERCUP_FOREST_KEY);
+        // Волна 9 (§6): редкие маленькие куртины цветов + лесной allium без rarity
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_POPPY_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_CORNFLOWER_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_DANDELION_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_OXEYE_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_ALLIUM_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_BERRY_BUSH_ZONES_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_PLAINS_BUSH_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_PEBBLES_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_TRAMPLED_GRASS_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_IMPROVED_TALL_GRASS_FOREST_KEY);

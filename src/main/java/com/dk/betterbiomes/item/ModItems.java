@@ -43,6 +43,7 @@ public class ModItems {
     public static final Item FLOWERING_DIRT = registerBlockItem("flowering_dirt", ModBlocks.FLOWERING_DIRT);
     public static final Item BUTTERCUP = registerBlockItem("buttercup", ModBlocks.BUTTERCUP);
     public static final Item PLAINS_BERRY_BUSH = registerBlockItem("plains_berry_bush", ModBlocks.PLAINS_BERRY_BUSH);
+    public static final Item PLAINS_BUSH = registerBlockItem("plains_bush", ModBlocks.PLAINS_BUSH);
     public static final Item OAK_LEAF_LITTER = registerBlockItem("oak_leaf_litter", ModBlocks.OAK_LEAF_LITTER);
     public static final Item PEBBLES = registerBlockItem("pebbles", ModBlocks.PEBBLES);
     public static final Item TRAMPLED_GRASS = registerBlockItem("trampled_grass", ModBlocks.TRAMPLED_GRASS);

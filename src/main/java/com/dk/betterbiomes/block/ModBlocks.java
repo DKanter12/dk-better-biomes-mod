@@ -109,6 +109,12 @@ public class ModBlocks {
             new PlainsBerryBushBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission()
                     .randomTicks().strength(0.4F).sound(SoundType.SWEET_BERRY_BUSH)));
 
+    /** Взрослый куст без ягод (декоративный вариант ягодного куста). */
+    public static final Block PLAINS_BUSH = registerBlock("plains_bush",
+            new GroundPlantBlock(Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission()
+                            .instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)));
+
     /** Дубовый опад: плоский слой 1px (как moss carpet, но тоньше), опора — только грунт. */
     public static final Block OAK_LEAF_LITTER = registerBlock("oak_leaf_litter",
             new OakLeafLitterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission()

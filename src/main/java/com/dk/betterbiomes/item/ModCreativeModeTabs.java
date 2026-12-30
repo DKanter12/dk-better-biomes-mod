@@ -51,6 +51,7 @@ public class ModCreativeModeTabs {
                     entries.accept(ModItems.FLOWERING_DIRT);
                     entries.accept(ModItems.BUTTERCUP);
                     entries.accept(ModItems.PLAINS_BERRY_BUSH);
+                    entries.accept(ModItems.PLAINS_BUSH);
                     entries.accept(ModItems.PLAINS_BERRIES);
                     entries.accept(ModItems.OAK_LEAF_LITTER);
                     entries.accept(ModItems.PEBBLES);

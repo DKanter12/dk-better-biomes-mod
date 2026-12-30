@@ -27,5 +27,6 @@
   "item.betterbiomes.plains_berries": "Plains Berries",
   "entity.betterbiomes.buttercup_cow": "Buttercup Cow",
   "item.betterbiomes.buttercup_cow_spawn_egg": "Buttercup Cow Spawn Egg",
-  "itemGroup.betterbiomes.tab": "Better Biomes"
+  "itemGroup.betterbiomes.tab": "Better Biomes",
+  "block.betterbiomes.plains_bush": "Plains Bush"
 }

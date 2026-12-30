@@ -40,6 +40,7 @@ public class BetterBiomesMod implements ModInitializer {
         ComposterBlock.COMPOSTABLES.put(ModBlocks.PINK_FLOWER_CARPET, 0.3F);
         ComposterBlock.COMPOSTABLES.put(ModBlocks.WHITE_FLOWER_CARPET, 0.3F);
         ComposterBlock.COMPOSTABLES.put(ModBlocks.WHEAT_SHEAF, 0.65F);
+        ComposterBlock.COMPOSTABLES.put(ModBlocks.PLAINS_BUSH, 0.3F);
         ComposterBlock.COMPOSTABLES.put(ModBlocks.LEAFY_SHRUB, 0.3F);
         ComposterBlock.COMPOSTABLES.put(ModBlocks.WILD_SHRUB, 0.3F);
         ComposterBlock.COMPOSTABLES.put(ModBlocks.APPLE_OAK_LEAVES, 0.3F);
@@ -66,6 +67,7 @@ public class BetterBiomesMod implements ModInitializer {
         flammable.add(ModBlocks.PINK_FLOWER_CARPET, 60, 100);
         flammable.add(ModBlocks.WHITE_FLOWER_CARPET, 60, 100);
         flammable.add(ModBlocks.WHEAT_SHEAF, 60, 100);
+        flammable.add(ModBlocks.PLAINS_BUSH, 60, 100);
         // OAK_ROOTS — земля с корнями: не горит (0/0), не компостируется.
         flammable.add(ModBlocks.LEAFY_SHRUB, 60, 100);
         flammable.add(ModBlocks.WILD_SHRUB, 60, 100);

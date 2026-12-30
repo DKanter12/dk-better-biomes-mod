@@ -34,7 +34,8 @@ public class BetterBiomesClient implements ClientModInitializer {
                 ModBlocks.PLAINS_BERRY_BUSH,
                 ModBlocks.OAK_LEAF_LITTER,
                 ModBlocks.PEBBLES,
-                ModBlocks.TRAMPLED_GRASS);
+                ModBlocks.TRAMPLED_GRASS,
+                ModBlocks.PLAINS_BUSH);
 
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.APPLE_OAK_LEAVES, RenderType.cutoutMipped());
 
