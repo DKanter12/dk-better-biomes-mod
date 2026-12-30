@@ -13,6 +13,7 @@ public class BetterBiomesClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // OAK_ROOTS — полный куб: НЕ cutout (обычный solid-рендер).
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(),
                 ModBlocks.LUSH_TALL_GRASS,
                 ModBlocks.BUSHY_TALL_GRASS,
@@ -22,7 +23,8 @@ public class BetterBiomesClient implements ClientModInitializer {
                 ModBlocks.PINK_FLOWER_CARPET,
                 ModBlocks.WHITE_FLOWER_CARPET,
                 ModBlocks.WHEAT_SHEAF,
-                ModBlocks.OAK_ROOTS,
+                ModBlocks.LEAFY_SHRUB,
+                ModBlocks.WILD_SHRUB,
                 ModBlocks.LUSH_GRASS_BLOCK,
                 ModBlocks.DRY_GRASS_BLOCK,
                 ModBlocks.MOSSY_GRASS_BLOCK);

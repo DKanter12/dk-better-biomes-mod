@@ -44,6 +44,9 @@ public class ModBiomeModifications {
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_OXEYE_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_ALLIUM_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.PATCH_TULIPS_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_LEAFY_SHRUB_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_WILD_SHRUB_PLAINS_KEY);
+        add(Biomes.PLAINS, ModPlacedFeatures.PATCH_LILY_PADS_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.BUSH_OAK_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.TREES_IMPROVED_OAK_PLAINS_KEY);
         add(Biomes.PLAINS, ModPlacedFeatures.TREES_GREAT_PLAINS_KEY);
@@ -65,6 +68,11 @@ public class ModBiomeModifications {
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_OXEYE_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_ALLIUM_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.PATCH_SHRUBS_FLOWERS_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_LEAFY_SHRUB_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_WILD_SHRUB_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_FERN_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_AZALEA_FOREST_KEY);
+        add(Biomes.FOREST, ModPlacedFeatures.PATCH_LILY_PADS_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.BUSH_OAK_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.TREES_IMPROVED_OAK_FOREST_KEY);
         add(Biomes.FOREST, ModPlacedFeatures.TREES_APPLE_OAK_FOREST_KEY);
@@ -75,13 +83,14 @@ public class ModBiomeModifications {
     }
 
     /**
-     * Реки — ПРОБА (только декор берегов, форму overworld-шума не трогаем): тростник и
-     * кувшинки в RIVER, тростник в BEACH. Ванильный patch_sugar_cane там уже есть — наш
-     * добавляет вторую, более мягкую попытку уреза воды.
+     * Реки — ПРОБА (только декор берегов, форму overworld-шума не трогаем): тростник в
+     * RIVER и BEACH. Ванильный patch_sugar_cane там уже есть — наш добавляет вторую, более
+     * мягкую попытку уреза воды. Волна 7: кувшинки из рек убраны (игрок: «реки НЕТ,
+     * озёра ДА») — они теперь на внутренних водоёмах равнин/леса
+     * ({@code patch_lily_pads_plains}/{@code _forest}).
      */
     private static void addRiverFeatures() {
         add(Biomes.RIVER, ModPlacedFeatures.PATCH_RIVER_REEDS_KEY);
-        add(Biomes.RIVER, ModPlacedFeatures.PATCH_LILY_PADS_KEY);
         add(Biomes.BEACH, ModPlacedFeatures.PATCH_RIVER_REEDS_KEY);
     }
 

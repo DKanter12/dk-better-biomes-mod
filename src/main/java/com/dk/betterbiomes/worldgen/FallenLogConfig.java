@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * <p>All fields are optional in JSON, so the pre-existing configured features keep working with
  * an empty {@code "config": {}} object — the {@link #DEFAULT} values reproduce the original,
  * hard-coded behaviour of the feature (a 3-5 segment trunk run, 35% leafy segments, a 60% chance
- * of a log-slab piece and an unconditional 1-2 exposed roots).
+ * of a log-slab piece and a single exposed oak-roots cube).
  *
  * <p>{@link #DEBRIS} is the "short debris" variant: 1-2 log segments, fewer decorations, and a
  * share of placements that collapse to a single stray log.

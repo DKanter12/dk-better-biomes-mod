@@ -172,7 +172,10 @@ BLOCK_COLORS = {
     "betterbiomes:fallen_oak_log_leafy": (0x55, 0x6A, 0x35),
     "betterbiomes:oak_log_slab": (0x8B, 0x71, 0x45),
     "betterbiomes:apple_oak_leaves": (0x4A, 0x78, 0x2A),
+    # корневая земля — коричневый КУБ (rooted dirt), не крест
     "betterbiomes:oak_roots": (0x77, 0x60, 0x40),
+    "betterbiomes:leafy_shrub": (0x5E, 0x93, 0x2E),
+    "betterbiomes:wild_shrub": (0x41, 0x6B, 0x24),
 }
 
 BB_BLOCKS = set(k for k in BLOCK_COLORS if k.startswith("betterbiomes:"))
@@ -201,8 +204,11 @@ OUR_TALL_GRASS = [
     "betterbiomes:lush_tall_grass", "betterbiomes:wild_tall_grass",
     "betterbiomes:bushy_tall_grass",
 ]
-# наши наземные растения — под каждым обязана быть почва (GROUND)
-PLANTS = set(OUR_TALL_GRASS) | {
+# наши зелёные кустики (волна 7)
+OUR_SHRUBS = ["betterbiomes:leafy_shrub", "betterbiomes:wild_shrub"]
+# наши наземные растения — под каждым обязана быть почва (GROUND).
+# oak_roots — полный куб «корневая земля»: canSurvive требует DIRT-тег снизу.
+PLANTS = set(OUR_TALL_GRASS) | set(OUR_SHRUBS) | {
     "betterbiomes:pink_lupine", "betterbiomes:violet_lupine",
     "betterbiomes:pink_flower_carpet", "betterbiomes:white_flower_carpet",
     "betterbiomes:wheat_sheaf", "betterbiomes:oak_roots",
@@ -379,6 +385,10 @@ def main():
     target_leaves = collections.Counter()  # presence листвы в целевых биомах
     yrun_best = {}           # (x,z) -> (len, top) лучший вертикальный прогон oak_log axis=y
     struct_ys = {}           # (x,z) -> список Y деревянных деталей построек (лестницы/доски/заборы/люки)
+    # волна 7: кувшинки по контексту биома (реки — НЕТ, озёра plains/forest — ДА)
+    lily_river = 0
+    lily_lake = 0
+    lily_other = 0
 
     def is_target(bi):
         return bool(bi) and ('plains' in bi or 'forest' in bi)
@@ -449,6 +459,13 @@ def main():
                                     target_flowers[n] += 1
                                 elif n.startswith('betterbiomes:'):
                                     target_bb[n] += 1
+                            if n == 'minecraft:lily_pad':
+                                if bi and 'river' in bi:
+                                    lily_river += 1
+                                elif tgt:
+                                    lily_lake += 1
+                                else:
+                                    lily_other += 1
                             wy = sy * 16 + by
                             contiguous = prev is not None and prev[0] == wy - 1
                             # висячие растения: наш plant без почвенной опоры снизу
@@ -648,7 +665,7 @@ def main():
         if c:
             print('    %-38s %6d  (~%d/6400 cols)' % (n, c, round(c * per)))
             tot_fl += c
-    print('    TOTAL flowers: %d  (~%d/6400 cols, ориентир >=200)' % (tot_fl, round(tot_fl * per)))
+    print('    TOTAL flowers: %d  (~%d/6400 cols, цель волны 7 ≈70 — половина прошлых)' % (tot_fl, round(tot_fl * per)))
     tg = sum(target_bb.get(n, 0) for n in OUR_TALL_GRASS)
     print('  our tall grass blocks: %d  (~%d/6400 cols, ориентир >=1500)' % (tg, round(tg * per)))
     for n in ('betterbiomes:pink_lupine', 'betterbiomes:violet_lupine',
@@ -658,6 +675,32 @@ def main():
         c = target_bb.get(n, 0)
         if c:
             print('    %-38s %6d' % (n, c))
+    # --- волна 7: зелёные кустики, корни-кубы, кувшинки ---
+    shrubs = sum(target_bb.get(n, 0) for n in OUR_SHRUBS)
+    for n in OUR_SHRUBS:
+        c = target_bb.get(n, 0)
+        print('    %-38s %6d  (~%d/6400 cols)' % (n, c, round(c * per)))
+    print('  our shrubs (leafy+wild): %d  (~%d/6400 cols, цель >50)' % (shrubs, round(shrubs * per)))
+    roots_cubes = target_bb.get('betterbiomes:oak_roots', 0)
+    print('  oak_roots КУБЫ (корневая земля): всего %d, в target-биомах %d  (~%d/6400 cols, цель >30)'
+          % (counts_abs.get('betterbiomes:oak_roots', 0), roots_cubes, round(roots_cubes * per)))
+    print('  lily pads: river-колонки=%d (цель 0), plains/forest-водоёмы=%d (цель >0), прочие биомы=%d'
+          % (lily_river, lily_lake, lily_other))
+    print(chr(10) + '== Wave 7 goals ==')
+    fl6400 = tot_fl * per
+    goals = [
+        ('цветы ≈ половина прошлых (~70/6400, коридор 45-110)', 45.0 <= fl6400 <= 110.0, '%.0f/6400' % fl6400),
+        ('shrubs (leafy+wild) > 50/6400', shrubs * per > 50.0, '%d (~%.0f/6400)' % (shrubs, shrubs * per)),
+        ('oak_roots кубы > 30/6400', roots_cubes * per > 30.0, '%d (~%.0f/6400)' % (roots_cubes, roots_cubes * per)),
+        ('lily в river-колонках == 0', lily_river == 0, str(lily_river)),
+        ('lily в plains/forest водоёмах > 0', lily_lake > 0, str(lily_lake)),
+        ('висячие растения == 0', len(hanging) == 0, str(len(hanging))),
+    ]
+    all_ok = True
+    for name, passed, val in goals:
+        all_ok = all_ok and passed
+        print('  [%s] %-52s %s' % ('PASS' if passed else 'FAIL', name, val))
+    print('  ИТОГ:', 'ALL PASS' if all_ok else 'ЕСТЬ ПРОВАЛЫ')
     print('  bush columns raw (у земли, до отсечения крон): %d  (~%d/6400 cols)'
           % (len(bush_candidates), round(len(bush_candidates) * per)))
     print('  bush columns (oak_leaves run 1-2 у земли, вне крон): %d  (~%d/6400 cols, ориентир >=40)'

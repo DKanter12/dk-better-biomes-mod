@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "betterbiomes:block/oak_roots"
-  }
+  "parent": "betterbiomes:block/oak_roots"
 }

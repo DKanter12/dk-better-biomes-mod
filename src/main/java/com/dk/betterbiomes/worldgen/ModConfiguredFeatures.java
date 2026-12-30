@@ -65,8 +65,10 @@ import java.util.List;
  * {@code fallen_oak_log}, {@code patch_tall_grass_variants}, {@code patch_lupines},
  * {@code patch_flower_carpets}, {@code patch_wheat_sheaves}, {@code patch_oak_roots},
  * {@code patch_poppy}, {@code patch_cornflower}, {@code patch_dandelion}, {@code patch_oxeye},
- * {@code patch_allium}, {@code patch_tulips}, {@code patch_shrubs_flowers}, {@code bush_oak},
- * {@code log_debris}, {@code stump_oak}, {@code patch_river_reeds}, {@code patch_lily_pads}.
+ * {@code patch_allium}, {@code patch_tulips}, {@code patch_shrubs_flowers},
+ * {@code patch_leafy_shrub}, {@code patch_wild_shrub}, {@code patch_fern}, {@code patch_azalea},
+ * {@code bush_oak}, {@code log_debris}, {@code stump_oak}, {@code patch_river_reeds},
+ * {@code patch_lily_pads}.
  * The in-code definitions below are the canonical source for their contents, e.g. the improved
  * oak JSON:
  * <pre>{@code
@@ -142,6 +144,10 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_ALLIUM_KEY = configuredKey("patch_allium");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_TULIPS_KEY = configuredKey("patch_tulips");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_SHRUBS_FLOWERS_KEY = configuredKey("patch_shrubs_flowers");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_LEAFY_SHRUB_KEY = configuredKey("patch_leafy_shrub");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_WILD_SHRUB_KEY = configuredKey("patch_wild_shrub");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_FERN_KEY = configuredKey("patch_fern");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_AZALEA_KEY = configuredKey("patch_azalea");
     public static final ResourceKey<ConfiguredFeature<?, ?>> BUSH_OAK_KEY = configuredKey("bush_oak");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_RIVER_REEDS_KEY = configuredKey("patch_river_reeds");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_LILY_PADS_KEY = configuredKey("patch_lily_pads");
@@ -218,16 +224,16 @@ public class ModConfiguredFeatures {
                             ONLY_IN_AIR_ON_GROUND))));
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_LUPINES = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 6, 1,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(5, 6, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
                                     .add(ModBlocks.PINK_LUPINE.defaultBlockState(), 70)
                                     .add(ModBlocks.VIOLET_LUPINE.defaultBlockState(), 30))),
                             ONLY_IN_AIR_ON_GROUND))));
 
-    /** Лежачие коврики: частые небольшие пятна («парочка иногда»). */
+    /** Лежачие коврики: частые небольшие пятна («парочка иногда»). Волна 7: пестрота −50%, tries 8→4. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_FLOWER_CARPETS = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(8, 4, 1,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(4, 4, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
                                     .add(ModBlocks.PINK_FLOWER_CARPET.defaultBlockState(), 50)
@@ -235,32 +241,64 @@ public class ModConfiguredFeatures {
                             ONLY_IN_AIR_ON_GROUND))));
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_WHEAT_SHEAVES = Holder.direct(
-            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(7, 2, 1,
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(4, 2, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             BlockStateProvider.simple(ModBlocks.WHEAT_SHEAF)),
                             ONLY_IN_AIR_ON_GROUND))));
 
+    /** Корневая земля: теперь полный куб — SimpleBlockFeature проверяет canSurvive (почва снизу), висячих кубов нет. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_OAK_ROOTS = Holder.direct(
             new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(10, 5, 1,
                     PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
                             BlockStateProvider.simple(ModBlocks.OAK_ROOTS)),
                             ONLY_IN_AIR_ON_GROUND))));
 
+    // --- Зелёные кустики и папоротники («больше зелени, меньше пестроты») ----
+
+    /** Куртина лиственных кустиков: зелёный cross с запечённым цветом (без biome-tint). */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_LEAFY_SHRUB = Holder.direct(
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(8, 4, 1,
+                    PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
+                            BlockStateProvider.simple(ModBlocks.LEAFY_SHRUB)),
+                            ONLY_IN_AIR_ON_GROUND))));
+
+    /** Куртина диких кустиков (темнее): та же геометрия, что у лиственных. */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_WILD_SHRUB = Holder.direct(
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(8, 4, 1,
+                    PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
+                            BlockStateProvider.simple(ModBlocks.WILD_SHRUB)),
+                            ONLY_IN_AIR_ON_GROUND))));
+
+    /** Ванильный папоротник в подлесок леса: rare-куртинами, tries 16 xz 6 y 1. */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_FERN = Holder.direct(
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(16, 6, 1,
+                    PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
+                            BlockStateProvider.simple(Blocks.FERN)),
+                            ONLY_IN_AIR_ON_GROUND))));
+
+    /** Ванильная азалия: редкие одиночные кустики (tries 6 xz 4 y 1). */
+    public static final Holder<ConfiguredFeature<?, ?>> PATCH_AZALEA = Holder.direct(
+            new ConfiguredFeature<>(Feature.RANDOM_PATCH, new RandomPatchConfiguration(6, 4, 1,
+                    PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(
+                            BlockStateProvider.simple(Blocks.AZALEA)),
+                            ONLY_IN_AIR_ON_GROUND))));
+
     // --- Одновидовые плотные куртины цветов («луг Nature X») ----------------
     // Все patches: xz_spread 2 и y_spread 1 -> компактное пятно ~5x5 на уровне
     // поверхности; inline-фильтр «только воздух + не на листве/бревне» не даёт цветам
-    // заменять блоки и расти на чужих кронах/стволах.
+    // заменять блоки и расти на чужих кронах/стволах. Волна 7: пестрота −50% —
+    // tries одновидовых цветов 3→1 (итог ~73/6400 ≈ половина прошлых ~140).
 
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_POPPY =
-            singleFlowerPatch(Blocks.POPPY, 3);
+            singleFlowerPatch(Blocks.POPPY, 1);
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_CORNFLOWER =
-            singleFlowerPatch(Blocks.CORNFLOWER, 3);
+            singleFlowerPatch(Blocks.CORNFLOWER, 1);
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_DANDELION =
-            singleFlowerPatch(Blocks.DANDELION, 3);
+            singleFlowerPatch(Blocks.DANDELION, 1);
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_OXEYE =
-            singleFlowerPatch(Blocks.OXEYE_DAISY, 3);
+            singleFlowerPatch(Blocks.OXEYE_DAISY, 1);
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_ALLIUM =
-            singleFlowerPatch(Blocks.ALLIUM, 3);
+            singleFlowerPatch(Blocks.ALLIUM, 1);
 
     /** Куртина тюльпанов (только равнины): четыре цвета равновероятно, один цвет на куртину не гарантируется, но пятна получаются пастельными. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_TULIPS = weightedFlowerPatch(
@@ -270,7 +308,7 @@ public class ModConfiguredFeatures {
                     .add(Blocks.WHITE_TULIP.defaultBlockState(), 25)
                     .add(Blocks.PINK_TULIP.defaultBlockState(), 25)
                     .build(),
-            3);
+            2);
 
     /**
      * Куртины садовых кустов (только лес): сирень/шиповник/пион. SimpleBlockFeature
@@ -282,7 +320,7 @@ public class ModConfiguredFeatures {
                     .add(Blocks.ROSE_BUSH.defaultBlockState(), 30)
                     .add(Blocks.PEONY.defaultBlockState(), 30)
                     .build(),
-            4);
+            2);
 
     /**
      * Куст-шапка листвы: собственный {@link OakBushFeature} (был {@code block_column} в

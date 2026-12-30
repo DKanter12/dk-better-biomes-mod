@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cross",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "cross": "betterbiomes:block/oak_roots"
+    "top": "betterbiomes:block/oak_roots_top",
+    "side": "betterbiomes:block/oak_roots_side",
+    "bottom": "minecraft:block/dirt"
   }
 }

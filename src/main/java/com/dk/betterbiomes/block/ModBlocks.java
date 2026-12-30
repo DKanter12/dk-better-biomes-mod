@@ -5,6 +5,7 @@ import com.dk.betterbiomes.block.custom.AppleOakLeavesBlock;
 import com.dk.betterbiomes.block.custom.FallenLogBlock;
 import com.dk.betterbiomes.block.custom.FlowerCarpetBlock;
 import com.dk.betterbiomes.block.custom.GroundPlantBlock;
+import com.dk.betterbiomes.block.custom.OakRootsBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffects;
@@ -66,10 +67,15 @@ public class ModBlocks {
                     .isSuffocating((state, level, pos) -> false)
                     .isViewBlocking((state, level, pos) -> false)));
 
-    // --- Корни у деревьев ---
+    // --- Корневая земля: полный куб у корней деревьев (по примеру ванильной rooted dirt) ---
     public static final Block OAK_ROOTS = registerBlock("oak_roots",
-            new GroundPlantBlock(Block.box(4.0D, 0.0D, 4.0D, 12.0D, 10.0D, 12.0D),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)));
+            new OakRootsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5F).sound(SoundType.ROOTS)));
+
+    // --- Зелёные кустики (cross, запечённый цвет — без biome-tint, в отличие от трав) ---
+    public static final Block LEAFY_SHRUB = registerBlock("leafy_shrub",
+            new TallGrassBlock(grassPlantProperties()));
+    public static final Block WILD_SHRUB = registerBlock("wild_shrub",
+            new TallGrassBlock(grassPlantProperties()));
 
     private static BlockBehaviour.Properties grassPlantProperties() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak()

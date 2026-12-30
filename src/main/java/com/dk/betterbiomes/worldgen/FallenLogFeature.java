@@ -15,8 +15,8 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 /**
  * Places a small "fallen oak" decoration: a horizontal run of log blocks (a share of them leafy),
- * an optional log-slab stump piece next to the start of the trunk and one or two exposed oak
- * roots scattered nearby.
+ * an optional log-slab stump piece next to the start of the trunk and a single exposed oak-roots
+ * cube scattered nearby.
  *
  * <p>All shape parameters live in {@link FallenLogConfig}; the default configuration reproduces
  * the original behaviour of this feature (3-5 segment trunk, 35% leafy, 60% slab, always roots),
@@ -101,9 +101,9 @@ public class FallenLogFeature extends Feature<FallenLogConfig> {
             }
         }
 
-        // One or two exposed roots scattered around the trunk.
+        // A single exposed roots cube near the trunk (кубы заметнее крестов — ровно один).
         if (random.nextFloat() < config.rootsChance()) {
-            int rootCount = 1 + random.nextInt(2);
+            int rootCount = 1;
             for (int r = 0; r < rootCount; r++) {
                 int dx = (1 + random.nextInt(2)) * (random.nextBoolean() ? 1 : -1);
                 int dz = (1 + random.nextInt(2)) * (random.nextBoolean() ? 1 : -1);

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "betterbiomes:apple_oak_leaves"
+    "betterbiomes:apple_oak_leaves",
+    "betterbiomes:oak_roots"
   ]
 }

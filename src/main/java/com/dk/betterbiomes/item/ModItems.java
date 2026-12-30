@@ -34,6 +34,8 @@ public class ModItems {
     public static final Item APPLE_OAK_LEAVES = registerBlockItem("apple_oak_leaves", ModBlocks.APPLE_OAK_LEAVES);
 
     public static final Item OAK_ROOTS = registerBlockItem("oak_roots", ModBlocks.OAK_ROOTS);
+    public static final Item LEAFY_SHRUB = registerBlockItem("leafy_shrub", ModBlocks.LEAFY_SHRUB);
+    public static final Item WILD_SHRUB = registerBlockItem("wild_shrub", ModBlocks.WILD_SHRUB);
 
     private static Item registerBlockItem(String name, Block block) {
         return Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(BetterBiomesMod.MOD_ID, name),

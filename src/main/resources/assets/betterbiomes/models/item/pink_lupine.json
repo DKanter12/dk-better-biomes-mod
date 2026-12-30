@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "betterbiomes:block/pink_lupine"
+    "layer0": "betterbiomes:block/pink_lupine_top"
   }
 }

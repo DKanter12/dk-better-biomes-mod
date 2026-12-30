@@ -44,6 +44,8 @@ public class ModCreativeModeTabs {
                     entries.accept(ModItems.OAK_LOG_SLAB);
                     entries.accept(ModItems.APPLE_OAK_LEAVES);
                     entries.accept(ModItems.OAK_ROOTS);
+                    entries.accept(ModItems.LEAFY_SHRUB);
+                    entries.accept(ModItems.WILD_SHRUB);
                 });
     }
 }
