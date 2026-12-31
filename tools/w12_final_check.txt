@@ -1,0 +1,64 @@
+﻿╤З╨░╨╜╨║╨╛╨▓ ╨┐╤А╨╛╤Б╨║╨░╨╜╨╕╤А╨╛╨▓╨░╨╜╨╛: 2701
+╨Т╨Ю╨Ф╨Ю╨Я╨Р╨Ф╨л (water-run>=4, ╨▓╨╡╤А╤Е>=70, ╨╛╤В╨║╤А╤Л╤В╨╛╨╡ ╨╜╨╡╨▒╨╛, ╨│╨╛╤А╨╜╤Л╨╣ ╨▒╨╕╨╛╨╝): 173
+  x=-356 y=102 z=-245 run=16 biome=minecraft:meadow
+  x=-356 y=102 z=-244 run=16 biome=minecraft:meadow
+  x=-356 y=102 z=-243 run=16 biome=minecraft:meadow
+  x=-356 y=102 z=-242 run=16 biome=minecraft:meadow
+  x=-355 y=102 z=-246 run=16 biome=minecraft:meadow
+  x=-355 y=102 z=-244 run=16 biome=minecraft:meadow
+  x=-355 y=102 z=-242 run=16 biome=minecraft:meadow
+  x=-356 y=102 z=-247 run=16 biome=minecraft:meadow
+  x=-356 y=102 z=-246 run=16 biome=minecraft:meadow
+  x=-355 y=102 z=-247 run=16 biome=minecraft:meadow
+  x=-357 y=102 z=-245 run=15 biome=minecraft:meadow
+  x=-357 y=102 z=-244 run=15 biome=minecraft:meadow
+  x=-357 y=102 z=-243 run=15 biome=minecraft:meadow
+  x=-356 y=102 z=-241 run=15 biome=minecraft:meadow
+  x=-355 y=102 z=-245 run=15 biome=minecraft:meadow
+  x=-355 y=102 z=-243 run=15 biome=minecraft:meadow
+  x=-355 y=102 z=-241 run=15 biome=minecraft:meadow
+  x=-354 y=102 z=-242 run=15 biome=minecraft:meadow
+  x=-357 y=102 z=-246 run=15 biome=minecraft:meadow
+  x=-349 y=99 z=-249 run=15 biome=minecraft:meadow
+  x=-351 y=99 z=-249 run=15 biome=minecraft:meadow
+  x=-350 y=99 z=-249 run=15 biome=minecraft:meadow
+  x=-356 y=102 z=-240 run=15 biome=minecraft:meadow
+  x=-357 y=102 z=-242 run=14 biome=minecraft:meadow
+  x=-357 y=102 z=-241 run=14 biome=minecraft:meadow
+  x=-348 y=99 z=-248 run=14 biome=minecraft:meadow
+  x=-352 y=99 z=-248 run=14 biome=minecraft:meadow
+  x=-352 y=99 z=-247 run=14 biome=minecraft:meadow
+  x=-351 y=99 z=-248 run=14 biome=minecraft:meadow
+  x=-351 y=99 z=-247 run=14 biome=minecraft:meadow
+  x=-350 y=99 z=-248 run=14 biome=minecraft:meadow
+  x=-350 y=99 z=-247 run=14 biome=minecraft:meadow
+  x=-349 y=99 z=-248 run=14 biome=minecraft:meadow
+  x=-349 y=99 z=-247 run=14 biome=minecraft:meadow
+  x=-348 y=99 z=-247 run=14 biome=minecraft:meadow
+  x=-357 y=102 z=-240 run=14 biome=minecraft:meadow
+  x=-358 y=102 z=-241 run=13 biome=minecraft:meadow
+  x=-354 y=102 z=-241 run=13 biome=minecraft:meadow
+  x=-352 y=99 z=-245 run=13 biome=minecraft:meadow
+  x=-352 y=99 z=-246 run=13 biome=minecraft:meadow
+╨Т╨г╨Ы╨Ъ╨Р╨Э: ╤З╨░╨╜╨║╨╛╨▓ ╤Б volcanic-╨▒╨╗╨╛╨║╨░╨╝╨╕>=200: 50
+  chunk -2,-15 (block -32..-17, -240..-225) volcanic=352
+  chunk -2,-14 (block -32..-17, -224..-209) volcanic=254
+  chunk -21,-12 (block -336..-321, -192..-177) volcanic=341
+  chunk -16,-12 (block -256..-241, -192..-177) volcanic=614
+  chunk -11,-12 (block -176..-161, -192..-177) volcanic=551
+  chunk -12,-11 (block -192..-177, -176..-161) volcanic=322
+  chunk -12,-10 (block -192..-177, -160..-145) volcanic=497
+  chunk -11,-10 (block -176..-161, -160..-145) volcanic=250
+  chunk -17,-6 (block -272..-257, -96..-81) volcanic=298
+  chunk -18,-5 (block -288..-273, -80..-65) volcanic=275
+  chunk -17,-5 (block -272..-257, -80..-65) volcanic=359
+  chunk -2,-3 (block -32..-17, -48..-33) volcanic=537
+  chunk -18,-2 (block -288..-273, -32..-17) volcanic=287
+  chunk -11,-2 (block -176..-161, -32..-17) volcanic=432
+  chunk -8,-2 (block -128..-113, -32..-17) volcanic=214
+  chunk -2,-2 (block -32..-17, -32..-17) volcanic=227
+  chunk -17,-1 (block -272..-257, -16..-1) volcanic=801
+  chunk -16,-1 (block -256..-241, -16..-1) volcanic=327
+  chunk -11,-1 (block -176..-161, -16..-1) volcanic=294
+  chunk -17,0 (block -272..-257, 0..15) volcanic=684
+╨Т╨г╨Ы╨Ъ╨Р╨Э: ╨║╨╛╨╗╨╛╨╜╨╛╨║ volcanic>=8 ╨┐╨╛╨┤╤А╤П╨┤: 256

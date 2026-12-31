@@ -251,7 +251,7 @@ public class ModPlacedFeatures {
     public static final Holder<PlacedFeature> WATERFALL = placed(
             ModConfiguredFeatures.WATERFALL,
             List.of(
-                    RarityFilter.onAverageOnceEvery(6),
+                    CountPlacement.of(2),
                     InSquarePlacement.spread(),
                     HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
                     BiomeFilter.biome()));

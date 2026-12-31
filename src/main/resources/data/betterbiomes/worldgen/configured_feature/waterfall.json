@@ -1,8 +1,8 @@
 {
   "type": "betterbiomes:waterfall",
   "config": {
-    "min_fall": 4,
-    "max_fall": 24,
+    "min_fall": 3,
+    "max_fall": 40,
     "width": 3
   }
 }

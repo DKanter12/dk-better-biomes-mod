@@ -232,7 +232,7 @@ public class ModConfiguredFeatures {
      */
     public static final Holder<ConfiguredFeature<?, ?>> WATERFALL = Holder.direct(
             new ConfiguredFeature<>(WATERFALL_FEATURE,
-                    new WaterfallFeature.WaterfallConfig(4, 24, 3)));
+                    new WaterfallFeature.WaterfallConfig(3, 40, 3)));
 
     // ---------------------------------------------------------------------
     // Helpers

@@ -60,9 +60,11 @@ public class WaterfallFeature extends Feature<WaterfallFeature.WaterfallConfig> 
 
     public static final WaterfallFeature INSTANCE = new WaterfallFeature(WaterfallConfig.CODEC);
 
-    /** Верх подножья обязан быть «скальным» — водопад льётся с каменного уступа. */
+    /** Верх подножья обязан быть «скальным» — водопад льётся с каменного уступа.
+     *  После волны 12 крутые склоны несут гравийные осыпи и коббл — это тоже скала. */
     private static final Set<Block> STONE_LIKE = Set.of(
-            Blocks.STONE, Blocks.ANDESITE, Blocks.DIORITE, Blocks.GRANITE, Blocks.DEEPSLATE);
+            Blocks.STONE, Blocks.ANDESITE, Blocks.DIORITE, Blocks.GRANITE, Blocks.DEEPSLATE,
+            Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.SMOOTH_BASALT, Blocks.BLACKSTONE);
 
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
 
@@ -86,6 +88,9 @@ public class WaterfallFeature extends Feature<WaterfallFeature.WaterfallConfig> 
         if (edgeTop.isAir() || !edgeTop.getFluidState().isEmpty()) {
             return false; // вершина плато не должна быть водой/лавой
         }
+        // Скальность проверяется ПОСЛЕ выбора подножья: вода течёт по стене обрыва —
+        // это грань колонки origin от h1 до h0-1; дёрн на самой кромке допустим
+        // (луговые плато), но в толще стены обязан быть камень/гравий осыпи.
 
         List<Direction> directions = new ArrayList<>(List.of(
                 Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST));
@@ -99,6 +104,9 @@ public class WaterfallFeature extends Feature<WaterfallFeature.WaterfallConfig> 
             int lz = origin.getZ() + dir.getStepZ();
             int h1 = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, lx, lz);
             if (!acceptFoot(level, lx, lz, h0, h1, config)) {
+                continue;
+            }
+            if (!rockyWall(level, origin.getX(), origin.getZ(), h1, h0)) {
                 continue;
             }
             BlockState footTop = stateAt(level, lx, h1 - 1, lz);
@@ -147,10 +155,23 @@ public class WaterfallFeature extends Feature<WaterfallFeature.WaterfallConfig> 
         if (fall < config.minFall() || fall > config.maxFall()) {
             return false;
         }
-        if (!STONE_LIKE.contains(stateAt(level, x, h1 - 1, z).getBlock())) {
+        // Подножье — любая твёрдая земля (бассейн выроется в ней; каменное подножье
+        // требовать нельзя: долины травяные, скала — на кромке, а не внизу).
+        BlockState footTop = stateAt(level, x, h1 - 1, z);
+        if (footTop.isAir() || !footTop.getFluidState().isEmpty()) {
             return false;
         }
         return stateAt(level, x, h1, z).isAir();
+    }
+
+    /** Камень на стене обрыва: от подножья до кромки (дёрн сверху допустим). */
+    private static boolean rockyWall(WorldGenLevel level, int x, int z, int h1, int h0) {
+        for (int y = h1; y < h0; y++) {
+            if (STONE_LIKE.contains(stateAt(level, x, y, z).getBlock())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** BlockGetter.getBlockState принимает только BlockPos — тонкий хелпер. */

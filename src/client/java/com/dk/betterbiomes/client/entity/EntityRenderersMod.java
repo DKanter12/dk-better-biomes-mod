@@ -13,6 +13,7 @@ public class EntityRenderersMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ButtercupCowLayers.register();
         EntityRendererRegistry.register(ModEntities.BUTTERCUP_COW, ButtercupCowRenderer::new);
     }
 }
