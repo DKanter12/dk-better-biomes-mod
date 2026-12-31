@@ -9,7 +9,8 @@
     "minecraft:snowy_slopes",
     "minecraft:badlands",
     "minecraft:wooded_badlands",
-    "minecraft:eroded_badlands"
+    "minecraft:eroded_badlands",
+    "betterbiomes:volcanic_mountains"
   ],
   "step": "surface_structures",
   "spawn_overrides": {},

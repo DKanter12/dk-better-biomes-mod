@@ -1,0 +1,37 @@
+loaded columns: 3550945  chunks: 13872
+mountain biome columns: 192656
+   minecraft:stony_peaks                    29056
+   minecraft:snowy_slopes                   16608
+   minecraft:grove                          89248
+   minecraft:meadow                         57744
+profile center FIXED: (-448, -448) topY=143
+profile center: (-448, -448) topY=143  band x=[-576..-321] z=-448
+
+== METRICS (profile x=-576..-321 z=-448) ==
+  max height: 149   min height: 91   (global top: 143)
+  steep columns (|dh|>=2): 49/255 = 19.2%   game-steep (|dh|>=4): 32
+  snow px (top block snowy, y>=100): 111   packed_ice px: 27
+  scree px (gravel top, y68..155, mountain biomes): 0
+  cliff px (stone top on game-steep, y>=68): 4
+  cave entrances in profile band: 20
+     x=-547 y=90 run=6
+     x=-546 y=91 run=6
+     x=-545 y=92 run=5
+     x=-544 y=92 run=5
+     x=-516 y=97 run=4
+     x=-493 y=107 run=7
+     x=-492 y=108 run=6
+     x=-491 y=108 run=5
+     x=-490 y=108 run=6
+     x=-463 y=135 run=4
+  GLOBAL cave entrances: 1707 per 36993 mountain cols = 46.1/1000
+  heightmap autocorr: half-width lag=33  zero lag=54  acf(64)=-0.25 acf(96)=-0.60 acf(128)=0.00
+  RIDGES (mask h>=100, square +-512): components=118  longest=866 blocks  mean elong(top5)=1.40  total area=354408 cols
+     comp area=242720 len=866 elong=1.51
+     comp area=40241 len=327 elong=1.56
+     comp area=22366 len=167 elong=1.04
+     comp area=14888 len=204 elong=1.63
+     comp area=8724 len=139 elong=1.25
+  biomes along x: green_mountains x68, meadow x4, green_mountains x8, meadow x20, rocky_mountains x4, meadow x8, rocky_mountains x12, meadow x4, rocky_mountains x16, grove x80, forest x32
+
+profile png: C:\Users\1\IdeaProjects\dk-better-biomes-mod\tools\w13_guide_profile.png 768x430

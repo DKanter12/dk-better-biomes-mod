@@ -1,0 +1,35 @@
+loaded columns: 2166666  chunks: 8464
+mountain biome columns: 1600
+   minecraft:snowy_slopes                   368
+   minecraft:meadow                         1232
+center pick (peaks): 368 candidates
+profile center: (132, 496) topY=118  band x=[4..259] z=496
+
+== METRICS (profile x=4..259 z=496) ==
+  max height: 118   min height: 69   (global top: 118)
+  steep columns (|dh|>=2): 45/255 = 17.6%   game-steep (|dh|>=4): 17
+  snow px (top block snowy, y>=100): 68   packed_ice px: 28
+  scree px (gravel top, y68..155, mountain biomes): 0
+  cliff px (stone top on game-steep, y>=68): 1
+  cave entrances in profile band: 17
+     x=212 y=79 run=3
+     x=213 y=78 run=4
+     x=214 y=78 run=4
+     x=215 y=77 run=5
+     x=229 y=74 run=4
+     x=230 y=73 run=5
+     x=231 y=72 run=6
+     x=232 y=71 run=7
+     x=233 y=70 run=7
+     x=234 y=70 run=3
+  GLOBAL cave entrances: 0 per 368 mountain cols = 0.0/1000
+  heightmap autocorr: half-width lag=29  zero lag=55  acf(64)=-0.14 acf(96)=-0.37 acf(128)=0.00
+  RIDGES (mask h>=100, square +-512): components=112  longest=866 blocks  mean elong(top5)=1.39  total area=355406 cols
+     comp area=242632 len=866 elong=1.51
+     comp area=39876 len=327 elong=1.55
+     comp area=22387 len=167 elong=1.02
+     comp area=15291 len=205 elong=1.61
+     comp area=8724 len=139 elong=1.25
+  biomes along x: lush_caves x128, snowy_slopes x4, lush_caves x4, snowy_slopes x4, green_mountains x32, lush_caves x84
+
+profile png: C:\Users\1\IdeaProjects\dk-better-biomes-mod\tools\w13_guide_profile.png 768x337

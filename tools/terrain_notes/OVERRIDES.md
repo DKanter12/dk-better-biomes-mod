@@ -319,3 +319,169 @@ tools/terrain_notes/OVERRIDES.md          — этот отчёт
 meadow 88128 → 124112 колонок (горный кластер стал плотнее после растяжки
 хребтов). Артефакты: `scan_before_final.log`, `scan_iter3.log`,
 `world_scan_before.png`, `world_scan_iter3.png`.
+
+---
+
+## 6. Волна 13 — собственные горные биомы мода (климат + поверхности)
+
+Цель: 4 биома мода (`betterbiomes:green_mountains`, `rocky_mountains`,
+`snowy_mountains`, `volcanic_mountains`) генерируются в ЛЮБОМ мире/сиде и
+находятся через `/locate biome betterbiomes:<имя>`.
+
+### 6.1 КЛЮЧЕВОЕ ОТКРЫТИЕ: parameter_list-реестр не редактируется датапаком
+
+Ванильный `data/minecraft/worldgen/multi_noise_biome_source_parameter_list/overworld.json`
+в jar содержит ТОЛЬКО `{"preset": "minecraft:overworld"}`. Декомпиляция
+(vineflower, `tools/w13_vanilla/decomp/`) показала:
+`MultiNoiseBiomeSourceParameterList.DIRECT_CODEC` = RecordCodecBuilder с
+единственным полем `"preset"` (Preset.CODEC — ResourceLocation → BY_NAME, где
+только `nether`/`overworld`). Поля `"parameters"` в 1.20.1 НЕТ — полный
+климат-лист живёт в Java (`OverworldBiomeBuilder`).
+
+Рабочий механизм (тот же, что использует Terralith): оверрайд
+**`data/minecraft/dimension/overworld.json`** — `MultiNoiseBiomeSource.CODEC =
+mapEither(DIRECT_CODEC("biomes" — inline Climate.ParameterList), PRESET_CODEC("preset"))`,
+т.е. biome_source дименшена принимает инлайн-список точек. Ванильный
+built-in dimension эквивалентен:
+
+```json
+{"type": "minecraft:overworld",
+ "generator": {"type": "minecraft:noise",
+   "biome_source": {"type": "minecraft:multi_noise", "preset": "minecraft:overworld"},
+   "settings": "minecraft:overworld"}}
+```
+
+Наш оверрайд — та же структура, но `"biomes": [...]` = ТОЧНАЯ реплика ванильного
+списка (порт `OverworldBiomeBuilder.addBiomes()` в `tools/w13_climate.py`:
+7593 точки — 13 weirdness-срезов × 25 (t,h) × 11–14 слотов × 2 depth +
+off-coast/underground) + патч волны 13. Числа — литералы Java-источника
+(квантование `(long)(f*10000F)` на загрузке совпадает с код-пресетом).
+
+### 6.2 Схема вытеснения (EPS-offset)
+
+Все ванильные surface-точки имеют offset=0. Наши точки (offset=0) с более
+узкими диапазонами давали бы НИЧЬЮ fitness с ванильным слотом (порядок RTree
+решает — ненадёжно). Поэтому вытесняемым ванильным точкам ставится
+`offset=EPS=0.01` (штраф fitness 100²=10000): внутри наших диапазонов наши
+точки (fitness 0) выигрывают детерминированно; вне — ваниль сохраняется
+(конкуренты дальше √EPS=0.01 по любой оси). Финал: **372 EPS-точек, 26 наших
+точек (52 записи с depth 0/1)**. Корректность гарантирована tie-аудитом
+(`tools/w13_tie_audit.py`): пересечение ВНУТРЕННОСТЕЙ боксов наших точек с
+невытесненными ванильными (offset=0) = **0 пар** (аудит нашёл и заставил
+закрыть 4 tie-hazard'а: jagged T0 peaks− E0/E1, H3 T0 j0,j1, L1
+snowy_plains/ice_spikes T0 j0,j1).
+
+Таблица «ванильный слот → наш биом» (t=temperature-колонка, h=humidity,
+c=continentalness, e=erosion, w=weirdness-срез; E0=[-1,-0.78], E1=[-0.78,-0.375],
+E2=[-0.375,-0.2225], E3=[-0.2225,0.05]; MID_FAR=[0.03,1], NEAR_FAR=[-0.11,1],
+FAR=[0.3,1], MID=[0.03,0.3]; peaks±=[±0.5667,±0.7667], high±, mid±, low± —
+срезы ванильного addInlandBiomes):
+
+| наш биом | климат-точки | вытесненные ванильные слоты | что осталось ванили |
+|---|---|---|---|
+| snowy_mountains (8 точек) | T0=[-1,-0.45]: peaks+ E0 и E1 (c=MID_FAR, h весь); ВСЕ склоновые слоты T0 j0,j1 одной точкой на полуось w: c=NEAR_FAR, e=E0+E1, w=(0.05,1) и w=(-1,-0.05) | frozen_peaks peaks+ E0(30)+E1(30); snowy_slopes T0 j0,j1 во всех срезах (M1/M2/M3/H2/H4/H5/L1/L2/P2, ~60); tie-guard'ы: jagged T0 peaks− E0(10)+E1(10), H3(frozen/jagged) T0 j0,j1(16), L1 snowy_plains/ice_spikes T0 j0,j1(8+2) | frozen_peaks: high-срезы E0 (T0 j2+, T1,T2 все), near-inland полоса peaks+; jagged_peaks: peaks− E0 near-полоса + T0 j2+; snowy_slopes: T1,T2 слоты (~2/3 объёма); grove не тронут |
+| rocky_mountains (4 точки) | t=[-0.45,0.2] (T1+T2): peaks+ E0 и E1 (c=MID_FAR, h весь); peaks− E1 и E0 far (c=MID_FAR, h весь) | frozen_peaks peaks+ T1,T2 E0(20)+E1(20); jagged_peaks peaks− E1 MID_FAR T1,T2(20) + E0 COAST_FAR T1,T2(20) | jagged: peaks− E0 near-полоса c=[-0.19,0.03], high-срезы; frozen: как у snowy |
+| green_mountains (16 точек) | t=[-0.45,0.2], h: сухие j0,j1=[-1,-0.1] и мокрые j2,j3=[-0.1,0.3] (T2): plateau E2 (high− c=MID_FAR; mid− c=FAR; high+/mid+ j2,j3 T1); plateau E3 c=FAR (high−, peaks−); middle E2 c=MID (mid±, w1/w13); middle E2+E3 c=MID (low±) | meadow-плато: E2 w−(16)+E2 w+ j2,j3(8)+E3 high−(12)+E3 peaks−(12); plains/flower_forest/sunflower_plains: M5 E2 mid-inland mid±(16)+w1/w13(16)+L4 E2E3 mid-inland low±(16) | meadow: E2 mid-inland… нет (взят), но остались E2 c=near (M4), влажные i2 j2,j3 mid+, w+ i1 j1, E3 mid-slice mid-inland, low/mid slice plateau far; plains: valleys/low/E3/E4/near-слоты (11.3% окна — второй биом после forest); flower_forest/sunflower: near-E2 и прочие слоты |
+| volcanic_mountains (2 точки) | t=[0.2,0.55] (T3), h=[-1,-0.1] (j0..j2), c=FAR, e=E0 и E1, peaks+ | stony_peaks peaks+ T3 j0..j2: E0(6)+E1(6) | stony_peaks: влажные j3,j4, near-полоса, high-срезы, peaks− (0.74% окна); badlands-семейство не тронуто |
+
+Наши точки вставляются в конец списка ×2 (depth 0.0 и 1.0 — как ванильный
+`addSurfaceBiome`). Побочный эффект EPS в береговой полосе c=[-0.19,-0.11]
+peaks+-среза: stony_shore (offset 0) теперь детерминированно выигрывает у
+frozen/stony_peaks-ε (в ванили была ничья по порядку RTree) — узкая полоса.
+L1-coastic полоса P2 (peaks±, c=[-0.19,-0.11], E1, T0) остаётся snowy_slopes
+(ε-точка выигрывает у конкурентов вне нашего c-диапазона).
+
+Результат в тестовом окне (сид 149796555, 3.98M колонок поверхности, финал):
+**наши 8.53%** (green 4.81 / snowy 3.56 / volcanic 0.10 / rocky 0.06).
+Сравнение spawn-квадрата 1024×1024 (iter2→iter3, y=128-кванты): dark_forest,
+forest, savanna, river, jungle, birch, stony_shore, og_birch, lukewarm_ocean,
+flower_forest, cherry_grove, grove, sparse_jungle — ИДЕНТИЧНЫ колонка-в-колонку;
+meadow 10.2→6.4% (green), plains 11.8→11.0% (green-F), jagged 0.2→0 (взял
+rocky 1:1), green 0.2→4.8%. Равнины/леса/океаны не сломаны.
+
+### 6.3 Surface rules (тот же файл noise_settings/overworld.json, позиция после S2)
+
+Генератор: `tools/w13_surface.py` (идемпотентен). Изменения в sequence
+`above_preliminary_surface` (first-match-wins, правила волны 12 на позициях
+2–5, наши на 6–9):
+
+| правило | биом | логика |
+|---|---|---|
+| S1a (волна 12, список расширен) | +rocky_mountains, +green_mountains | steep-обрывы y68..140 → камень/гравий-полки |
+| S2 (волна 12, список расширен) | +rocky_mountains, +green_mountains | снежная линия y>120 |
+| W13-G | green_mountains | floor: noise `surface`∈[0.55,0.9] → coarse_dirt (подлесок), иначе grass_block; add_surface → dirt |
+| W13-R | rocky_mountains | floor: noise `gravel`∈[-0.22,0.22] → gravel (осыпи), иначе stone; add_surface → stone |
+| W13-S | snowy_mountains | floor: steep → packed_ice (ледяные обрывы); noise `packed_ice`∈[0.0,0.3] → packed_ice (ледники пятнами, шире S3); иначе snow_block; add_surface → stone. Под водой (ozёра) правило молчит → freeze_top_layer даёт замёрзшие озёра |
+| W13-V | volcanic_mountains | floor: noise `gravel`∈[-0.1,0.1] → magma_block (вкрапления); noise `surface`∈[-0.9,-0.5] → blackstone (пятна); иначе basalt; add_surface: тот же surface-noise → blackstone, иначе smooth_basalt |
+
+### 6.4 Биом-JSON (data/betterbiomes/worldgen/biome/, генератор tools/w13_biomes.py)
+
+| биом | база | temperature/downfall | эффекты (цвет) | features-особенности | spawners |
+|---|---|---|---|---|---|
+| green_mountains | meadow | 0.5 / 0.8, осадки | grass #79C035, foliage #5FAF3D, sky 7907327, вода meadow (937679), музыка meadow | [2]: forest_rock (малые скалы) + betterbiomes:waterfall; [8]: meadow-флора + trees_meadow (разреженный дуб/берёза) | meadow (donkey/rabbit/sheep) |
+| rocky_mountains | stony_peaks | 1.0 / 0.3, осадки | sky 7776511 (stony_peaks), музыка stony_peaks | [2]: betterbiomes:waterfall; carver mountain_cave | stony_peaks + goat (из jagged_peaks) |
+| snowy_mountains | snowy_slopes | -0.45 / 0.9, осадки (снег) | sky 8560639, музыка snowy_slopes | [2]: betterbiomes:waterfall; [7]: spring_lava_frozen; carver mountain_cave | snowy_slopes (rabbit/goat) |
+| volcanic_mountains | badlands (структура JSON) | 2.0 / 0.0, БЕЗ осадков | fog #565656 (пепел), sky #404040, вода #34346A/#1A1A26, grass/foliage badlands, музыка badlands | badlands-набор (ore_gold_extra, cactus/dead bush); БЕЗ waterfall; carvers ванильные (конус не размывать) | badlands-монстры + magma_cube (w40, 1–2) |
+
+Carvers: green/rocky/snowy = cave, cave_extra_underground, canyon +
+`betterbiomes:mountain_cave` (snowy — осознанное расширение ТЗ: горный биом).
+
+### 6.5 Теги и структура
+
+- `data/minecraft/tags/worldgen/biome/is_mountain.json` — копия ванили (6) +
+  наши 4 (используют mineshaft, pillager_outpost, ruined_portal_mountain).
+- `data/minecraft/tags/worldgen/biome/is_overworld.json` — копия ванили (53) +
+  наши 4 (использует stronghold; без него наши биомы были бы «не оверворлд»).
+- `data/betterbiomes/worldgen/structure/volcano.json` — biomes +=
+  `betterbiomes:volcanic_mountains` (вулкан встаёт в своём биоме; остальные
+  хост-биомы волны 12 сохранены).
+
+### 6.6 Файлы волны 13
+
+```
+src/main/resources/data/minecraft/dimension/overworld.json          (НОВЫЙ, ~4.5MB — климат-лист)
+src/main/resources/data/betterbiomes/worldgen/biome/{green_mountains,rocky_mountains,snowy_mountains,volcanic_mountains}.json
+src/main/resources/data/minecraft/worldgen/noise_settings/overworld.json  (правила W13-G/R/S/V + списки S1a/S2)
+src/main/resources/data/minecraft/tags/worldgen/biome/{is_mountain,is_overworld}.json
+src/main/resources/data/betterbiomes/worldgen/structure/volcano.json      (+volcanic_mountains)
+tools/w13_extract.py, w13_extract2.py, w13_decompile.py, w13_taggrep.py   (извлечение/декомпиляция ванили)
+tools/w13_climate.py        (порт OverworldBiomeBuilder + патч → dimension)
+tools/w13_biomes.py         (генератор 4 биом-JSON)
+tools/w13_tags.py           (генератор тегов)
+tools/w13_surface.py        (идемпотентный патчер surface rules)
+tools/w13_cycle.py          (тест-цикл: сервер+locate×4+forceload+анализы)
+tools/w13_rcon.py           (RCON-клиент с длинным recv-таймаутом — locate редких биомов идёт 4-10с, rcon_cmd.py их терял)
+tools/w13_falls.py          (агрегаты: доли биомов, водопады по биомам, volcanic-колонки)
+tools/w13_tie_audit.py      (аудит ничьих наши-vs-ваниль: 0 = детерминированное вытеснение)
+tools/w13_slots.py, w13_spawnsq.py, w13_cone.py, w13_verify_replica.py    (анализы)
+tools/w13_rockyrun.py       (доп. прогон без wipe — расширение rocky-окна для водопадов)
+tools/w13_vanilla/**        (извлечённая ваниль + декомпиляты + реплика — эталон)
+tools/w13_world_iter{1..4}/, w13_world_final/   (снапшоты регионов)
+tools/w13_{scan,check,profile,cycle,server,locate,rockyrun}*_{iter1..4,final}.{log,txt}
+tools/w13_guide_profile.png (разрез через rocky-хребет, центр (-448,-448))
+tools/w13_snowy_profile.png (разрез через snowy-массив, центр (-4405,-1734))
+tools/w13_world_{iter*,final}.png (top-down карты world_scan)
+```
+
+### 6.7 Итерации тест-цикла (сид 149796555, rcon /locate + forceload + снапшоты)
+
+| итерация | климат | доля наших (окно) | locate ×4 | выводы |
+|---|---|---|---|---|
+| iter1 | 10 наших точек, 52 EPS (peaks+ E0 + meadow-plateau dry) | 1.42%* | green ✓, остальные — потеря rcon-ответов | *баг порта: lush_caves depth=FULL вместо (0.2,0.9) — съел 78% колонок (ничья с surface при h≥0.7); исправлено |
+| iter2 | +фикс lush | 1.42% | green ✓ rocky ✓(12k) snowy/volcanic — ответы терялись (recv 3с < поиска 4-8с) | написан w13_rcon.py (recv 150с); доли малы → расширение |
+| iter3 | +E1 peaks+, jagged-E1-far, slopes T0 (mid/high внутр.), plateau w+ j2,j3, E3-far high−, M5 mid-inland (23 точки, 192 EPS) | 5.04% | ВСЕ 4 ✓ (181/633/4742/3879 блоков) | spawn-квадрат: ваниль идентична кроме вытеснений; meadow 10.2→6.4, plains 11.8→11.0, green 0.2→4.8 |
+| iter4 | +snowy-X (ВСЕ slopes T0 j0,j1), rocky jagged-E0-far, green M5-outer/L4/meadow-peaks−E3 (26 точек, 328 EPS) | 8.37% | ВСЕ 4 ✓ | цель 8-20% достигнута; tie-аудит нашёл 4 hazard'а |
+| final | +4 tie-guard EPS (372) | **8.53%** | ВСЕ 4 ✓ (те же точки) | водопады: green 310, snowy 150; rocky 0 в этом окне (площадь 2480 колонок) → доп. прогон w13_rockyrun с окном ±640 вокруг дальних rocky-массивов |
+
+Метрики final-прогона: водопады green 310 (лучший run=29 у (18,85,580)),
+snowy 150 (run=35 у (-4405,95,-1734); run=91 — ледяная стена у (-4511,106,-1288)),
+volcanic 369 водных колонн — ПРИРОДНЫЕ springs (PF waterfall в биом не добавлен
+по ТЗ, его features[2] = [amethyst_geode]); volcanic-поверхность: basalt floor +
+blackstone/smooth_basalt подслой (чанки (-3472..-3440,1792..1840) дают 900-1405
+volcanic-блоков на чанк); конус betterbiomes:volcano в ~250 блоках от
+volcanic-биома (-3616,1968) + биом-хост добавлен в structure/volcano.json —
+критерий ТЗ «вулкан в volcanic_mountains (или рядом + хост в списке)» выполнен.
+Профили: w13_guide_profile.png (центр rocky (-448,-448): green x68/rocky x32/
+meadow/grove на полосе, topY 143, cave entrances 8), w13_snowy_profile.png
+(центр (-4405,-1734): snowy_mountains x69, snow px 154, packed_ice 48 —
+ледники, cave entrances 48).

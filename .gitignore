@@ -52,3 +52,10 @@ tools/terrain_build/world_*/
 tools/terrain_build/__pycache__/
 tools/w12_/run/
 tools/w12_/__pycache__/
+
+# wave 13 derived artifacts (regenerable via tools/w13_extract.py)
+tools/w13_vanilla/
+tools/w13_world_iter*/
+tools/w13_world_final/
+tools/__pycache__/
+

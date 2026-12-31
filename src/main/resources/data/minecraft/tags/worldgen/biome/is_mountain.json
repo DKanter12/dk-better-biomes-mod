@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:meadow",
+    "minecraft:frozen_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:snowy_slopes",
+    "minecraft:cherry_grove",
+    "betterbiomes:green_mountains",
+    "betterbiomes:rocky_mountains",
+    "betterbiomes:snowy_mountains",
+    "betterbiomes:volcanic_mountains"
+  ]
+}

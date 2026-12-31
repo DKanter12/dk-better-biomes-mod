@@ -1,0 +1,4 @@
+green_mountains (-512, -448)
+rocky_mountains None
+snowy_mountains None
+volcanic_mountains None

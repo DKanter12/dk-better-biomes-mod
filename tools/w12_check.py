@@ -27,6 +27,9 @@ MOUNTAIN_BIOMES = {
     "minecraft:windswept_forest", "minecraft:meadow", "minecraft:grove",
     "minecraft:snowy_slopes", "minecraft:jagged_peaks",
     "minecraft:frozen_peaks", "minecraft:stony_peaks",
+    # волна 13: собственные горные биомы мода (водопады в green/rocky/snowy)
+    "betterbiomes:green_mountains", "betterbiomes:rocky_mountains",
+    "betterbiomes:snowy_mountains", "betterbiomes:volcanic_mountains",
 }
 # basalt/blackstone в оверворлде естественно НЕ генерируются — однозначный маркер
 # вулкана. magma/lava — генерируются (подземные озёра/аквиферы), поэтому в
