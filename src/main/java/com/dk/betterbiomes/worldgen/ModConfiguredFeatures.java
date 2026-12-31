@@ -43,8 +43,8 @@ import java.util.List;
  * <p>This class therefore does two things:
  * <ul>
  *     <li>registers the mod's custom {@link Feature} types in the <i>static</i>
- *     {@code BuiltInRegistries.FEATURE} registry: {@code betterbiomes:grass_block_patch} and
- *     {@code betterbiomes:oak_leaf_litter};</li>
+ *     {@code BuiltInRegistries.FEATURE} registry: {@code betterbiomes:grass_block_patch},
+ *     {@code betterbiomes:oak_leaf_litter} and {@code betterbiomes:waterfall} (волна 12);</li>
  *     <li>builds every configured feature in code as an in-memory {@link Holder} (direct holder)
  *     and exposes the {@link ResourceKey}s that the datapack JSON entries must use.</li>
  * </ul>
@@ -88,6 +88,12 @@ public class ModConfiguredFeatures {
             new ResourceLocation("betterbiomes", "oak_leaf_litter"),
             OakLeafLitterFeature.INSTANCE);
 
+    /** Волна 12 (ЗАДАЧА А): естественные водопады на горных уступах. */
+    public static final WaterfallFeature WATERFALL_FEATURE = Registry.register(
+            BuiltInRegistries.FEATURE,
+            new ResourceLocation("betterbiomes", "waterfall"),
+            WaterfallFeature.INSTANCE);
+
     // ---------------------------------------------------------------------
     // Registry keys (ids of the datapack JSON entries)
     // ---------------------------------------------------------------------
@@ -111,6 +117,8 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_OXEYE_KEY = configuredKey("patch_oxeye");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_ALLIUM_KEY = configuredKey("patch_allium");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_PLAINS_BUSH_KEY = configuredKey("patch_plains_bush");
+    // Волна 12 (ЗАДАЧА А): водопады
+    public static final ResourceKey<ConfiguredFeature<?, ?>> WATERFALL_KEY = configuredKey("waterfall");
 
     // ---------------------------------------------------------------------
     // In-code configured feature definitions (direct holders)
@@ -215,6 +223,16 @@ public class ModConfiguredFeatures {
     /** Куст без ягод (декоративный вариант ягодного куста): random_patch tries 6, xz 3, y 1. */
     public static final Holder<ConfiguredFeature<?, ?>> PATCH_PLAINS_BUSH = simplePatch(
             ModBlocks.PLAINS_BUSH.defaultBlockState(), 6, 3, 1);
+
+    // --- Волна 12 (ЗАДАЧА А): водопады ----------------------------------------
+
+    /**
+     * Водопад: уступ 4..24 блока с каменным подножьем, фронт до 3 струй.
+     * Тот же расклад обязан быть в JSON CF {@code waterfall.json} (1:1).
+     */
+    public static final Holder<ConfiguredFeature<?, ?>> WATERFALL = Holder.direct(
+            new ConfiguredFeature<>(WATERFALL_FEATURE,
+                    new WaterfallFeature.WaterfallConfig(4, 24, 3)));
 
     // ---------------------------------------------------------------------
     // Helpers

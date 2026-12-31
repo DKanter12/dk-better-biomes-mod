@@ -1,0 +1,29 @@
+loaded columns: 1183684  chunks: 4624
+mountain biome columns: 134032
+   minecraft:jagged_peaks                   5920
+   minecraft:snowy_slopes                   12160
+   minecraft:grove                          5472
+   minecraft:meadow                         110480
+mountain candidates (top5): [(149, -418, -425), (148, -414, -439), (148, -417, -425), (148, -418, -424), (148, -418, -426)]
+profile center: (-414, -439) topY=148  band x=[-542..-287] z=-439
+
+== METRICS (profile x=-542..-287 z=-439) ==
+  max height: 148   min height: 62   (global top: 148)
+  steep columns (|dh|>=2): 78/255 = 30.6%
+  snow px (top block snowy, y>=100): 106
+  scree px (gravel top on steep, y68..155): 0
+  cave entrances (air pockets run>=3 opening on slope): 32
+     x=-537 y=95 run=3
+     x=-536 y=95 run=4
+     x=-535 y=95 run=5
+     x=-534 y=95 run=8
+     x=-530 y=95 run=4
+     x=-460 y=116 run=3
+     x=-458 y=116 run=3
+     x=-448 y=120 run=10
+     x=-447 y=122 run=8
+     x=-446 y=124 run=5
+  heightmap autocorr: half-width lag=19  zero lag=60  acf(64)=-0.08 acf(96)=-0.41 acf(128)=0.00
+  biomes along x: plains x30, meadow x4, plains x4, meadow x4, plains x4, forest x16, meadow x16, grove x112, forest x48, plains x16, river x2
+
+profile png: C:\Users\1\IdeaProjects\dk-better-biomes-mod\tools\terrain_build\profile_seed_149.png 768x427

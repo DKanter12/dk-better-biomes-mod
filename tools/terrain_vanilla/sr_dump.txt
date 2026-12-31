@@ -1,0 +1,234 @@
+﻿IF stone_depth<=0(floor=floor,add_surface=False,add_stone=None)
+  IF biome[wooded_badlands]
+    IF y_above({"absolute": 97},add_stone=False)
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:coarse_dirt
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:coarse_dirt
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:coarse_dirt
+      IF water(offset=0,depth=None)
+        -> BLOCK minecraft:grass_block
+      -> BLOCK minecraft:dirt
+  IF biome[swamp]
+    IF y_above({"absolute": 62},add_stone=False)
+      IF NOT(y_above({"absolute": 63},add_stone=False))
+        IF noise(minecraft:surface_swamp in [None,None])
+          -> BLOCK minecraft:water
+  IF biome[mangrove_swamp]
+    IF y_above({"absolute": 60},add_stone=False)
+      IF NOT(y_above({"absolute": 63},add_stone=False))
+        IF noise(minecraft:surface_swamp in [None,None])
+          -> BLOCK minecraft:water
+IF biome[badlands,eroded_badlands,wooded_badlands]
+  IF stone_depth<=0(floor=floor,add_surface=False,add_stone=None)
+    IF y_above({"absolute": 256},add_stone=False)
+      -> BLOCK minecraft:orange_terracotta
+    IF y_above({"absolute": 74},add_stone=True)
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:terracotta
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:terracotta
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:terracotta
+      ?? {"type": "minecraft:bandlands"}
+    IF water(offset=-1,depth=None)
+      IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+        -> BLOCK minecraft:red_sandstone
+      -> BLOCK minecraft:red_sand
+    IF NOT(hole)
+      -> BLOCK minecraft:orange_terracotta
+    IF water(offset=-6,depth=None)
+      -> BLOCK minecraft:white_terracotta
+    IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+      -> BLOCK minecraft:stone
+    -> BLOCK minecraft:gravel
+  IF y_above({"absolute": 63},add_stone=True)
+    IF y_above({"absolute": 63},add_stone=False)
+      IF NOT(y_above({"absolute": 74},add_stone=True))
+        -> BLOCK minecraft:orange_terracotta
+    ?? {"type": "minecraft:bandlands"}
+  IF stone_depth<=0(floor=floor,add_surface=True,add_stone=None)
+    IF water(offset=-6,depth=None)
+      -> BLOCK minecraft:white_terracotta
+IF stone_depth<=0(floor=floor,add_surface=False,add_stone=None)
+  IF water(offset=-1,depth=None)
+    IF biome[frozen_ocean,deep_frozen_ocean]
+      IF hole
+        IF water(offset=0,depth=None)
+          -> BLOCK minecraft:air
+        IF temperature
+          -> BLOCK minecraft:ice
+        -> BLOCK minecraft:water
+    IF biome[frozen_peaks]
+      IF STEEP
+        -> BLOCK minecraft:packed_ice
+      IF noise(minecraft:packed_ice in [None,None])
+        -> BLOCK minecraft:packed_ice
+      IF noise(minecraft:ice in [None,None])
+        -> BLOCK minecraft:ice
+      IF water(offset=0,depth=None)
+        -> BLOCK minecraft:snow_block
+    IF biome[snowy_slopes]
+      IF STEEP
+        -> BLOCK minecraft:stone
+      IF noise(minecraft:powder_snow in [None,None])
+        IF water(offset=0,depth=None)
+          -> BLOCK minecraft:powder_snow
+      IF water(offset=0,depth=None)
+        -> BLOCK minecraft:snow_block
+    IF biome[jagged_peaks]
+      IF STEEP
+        -> BLOCK minecraft:stone
+      IF water(offset=0,depth=None)
+        -> BLOCK minecraft:snow_block
+    IF biome[grove]
+      IF noise(minecraft:powder_snow in [None,None])
+        IF water(offset=0,depth=None)
+          -> BLOCK minecraft:powder_snow
+      IF water(offset=0,depth=None)
+        -> BLOCK minecraft:snow_block
+    IF biome[stony_peaks]
+      IF noise(minecraft:calcite in [None,None])
+        -> BLOCK minecraft:calcite
+      -> BLOCK minecraft:stone
+    IF biome[stony_shore]
+      IF noise(minecraft:gravel in [None,None])
+        IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+          -> BLOCK minecraft:stone
+        -> BLOCK minecraft:gravel
+      -> BLOCK minecraft:stone
+    IF biome[windswept_hills]
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:stone
+    IF biome[warm_ocean,beach,snowy_beach]
+      IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+        -> BLOCK minecraft:sandstone
+      -> BLOCK minecraft:sand
+    IF biome[desert]
+      IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+        -> BLOCK minecraft:sandstone
+      -> BLOCK minecraft:sand
+    IF biome[dripstone_caves]
+      -> BLOCK minecraft:stone
+    IF biome[windswept_savanna]
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:stone
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:coarse_dirt
+    IF biome[windswept_gravelly_hills]
+      IF noise(minecraft:surface in [None,None])
+        IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+          -> BLOCK minecraft:stone
+        -> BLOCK minecraft:gravel
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:stone
+      IF noise(minecraft:surface in [None,None])
+        IF water(offset=0,depth=None)
+          -> BLOCK minecraft:grass_block
+        -> BLOCK minecraft:dirt
+      IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+        -> BLOCK minecraft:stone
+      -> BLOCK minecraft:gravel
+    IF biome[old_growth_pine_taiga,old_growth_spruce_taiga]
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:coarse_dirt
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:podzol
+    IF biome[ice_spikes]
+      IF water(offset=0,depth=None)
+        -> BLOCK minecraft:snow_block
+    IF biome[mangrove_swamp]
+      -> BLOCK minecraft:mud
+    IF biome[mushroom_fields]
+      -> BLOCK minecraft:mycelium
+    IF water(offset=0,depth=None)
+      -> BLOCK minecraft:grass_block
+    -> BLOCK minecraft:dirt
+IF water(offset=-6,depth=None)
+  IF stone_depth<=0(floor=floor,add_surface=False,add_stone=None)
+    IF biome[frozen_ocean,deep_frozen_ocean]
+      IF hole
+        -> BLOCK minecraft:water
+  IF stone_depth<=0(floor=floor,add_surface=True,add_stone=None)
+    IF biome[frozen_peaks]
+      IF STEEP
+        -> BLOCK minecraft:packed_ice
+      IF noise(minecraft:packed_ice in [None,None])
+        -> BLOCK minecraft:packed_ice
+      IF noise(minecraft:ice in [None,None])
+        -> BLOCK minecraft:ice
+      IF water(offset=0,depth=None)
+        -> BLOCK minecraft:snow_block
+    IF biome[snowy_slopes]
+      IF STEEP
+        -> BLOCK minecraft:stone
+      IF noise(minecraft:powder_snow in [None,None])
+        IF water(offset=0,depth=None)
+          -> BLOCK minecraft:powder_snow
+      IF water(offset=0,depth=None)
+        -> BLOCK minecraft:snow_block
+    IF biome[jagged_peaks]
+      -> BLOCK minecraft:stone
+    IF biome[grove]
+      IF noise(minecraft:powder_snow in [None,None])
+        IF water(offset=0,depth=None)
+          -> BLOCK minecraft:powder_snow
+      -> BLOCK minecraft:dirt
+    IF biome[stony_peaks]
+      IF noise(minecraft:calcite in [None,None])
+        -> BLOCK minecraft:calcite
+      -> BLOCK minecraft:stone
+    IF biome[stony_shore]
+      IF noise(minecraft:gravel in [None,None])
+        IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+          -> BLOCK minecraft:stone
+        -> BLOCK minecraft:gravel
+      -> BLOCK minecraft:stone
+    IF biome[windswept_hills]
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:stone
+    IF biome[warm_ocean,beach,snowy_beach]
+      IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+        -> BLOCK minecraft:sandstone
+      -> BLOCK minecraft:sand
+    IF biome[desert]
+      IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+        -> BLOCK minecraft:sandstone
+      -> BLOCK minecraft:sand
+    IF biome[dripstone_caves]
+      -> BLOCK minecraft:stone
+    IF biome[windswept_savanna]
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:stone
+    IF biome[windswept_gravelly_hills]
+      IF noise(minecraft:surface in [None,None])
+        IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+          -> BLOCK minecraft:stone
+        -> BLOCK minecraft:gravel
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:stone
+      IF noise(minecraft:surface in [None,None])
+        -> BLOCK minecraft:dirt
+      IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+        -> BLOCK minecraft:stone
+      -> BLOCK minecraft:gravel
+    IF biome[mangrove_swamp]
+      -> BLOCK minecraft:mud
+    -> BLOCK minecraft:dirt
+  IF biome[warm_ocean,beach,snowy_beach]
+    IF stone_depth<=0(floor=floor,add_surface=True,add_stone=None)
+      -> BLOCK minecraft:sandstone
+  IF biome[desert]
+    IF stone_depth<=0(floor=floor,add_surface=True,add_stone=None)
+      -> BLOCK minecraft:sandstone
+IF stone_depth<=0(floor=floor,add_surface=False,add_stone=None)
+  IF biome[frozen_peaks,jagged_peaks]
+    -> BLOCK minecraft:stone
+  IF biome[warm_ocean,lukewarm_ocean,deep_lukewarm_ocean]
+    IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+      -> BLOCK minecraft:sandstone
+    -> BLOCK minecraft:sand
+  IF stone_depth<=0(floor=ceiling,add_surface=False,add_stone=None)
+    -> BLOCK minecraft:stone
+  -> BLOCK minecraft:gravel

@@ -46,3 +46,9 @@ desktop.ini
 tools/__pycache__/
 *.log
 tools/artists_b/preview.html
+
+# heavy world snapshots from terrain iterations
+tools/terrain_build/world_*/
+tools/terrain_build/__pycache__/
+tools/w12_/run/
+tools/w12_/__pycache__/

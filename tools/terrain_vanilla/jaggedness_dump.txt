@@ -1,0 +1,71 @@
+﻿minecraft:flat_cache {'type': 'minecraft:flat_cache'}
+ argument:
+  minecraft:cache_2d {'type': 'minecraft:cache_2d'}
+   argument:
+    minecraft:add {'type': 'minecraft:add', 'argument1': 0.0}
+     argument2:
+      minecraft:mul {'type': 'minecraft:mul'}
+       argument1:
+        minecraft:blend_alpha {'type': 'minecraft:blend_alpha'}
+       argument2:
+        minecraft:add {'type': 'minecraft:add', 'argument1': -0.0}
+         argument2:
+          SPLINE coordinate="minecraft:overworld/continents"
+            @-0.11    der=0.0 -> 0.0
+            @0.03     der=0.0:
+              SPLINE coordinate="minecraft:overworld/erosion"
+                @-1.0     der=0.0:
+                  SPLINE coordinate="minecraft:overworld/ridges_folded"
+                    @0.19999999 der=0.0 -> 0.0
+                    @0.44999996 der=0.0 -> 0.0
+                    @1.0      der=0.0:
+                      SPLINE coordinate="minecraft:overworld/ridges"
+                        @-0.01    der=0.0 -> 0.63
+                        @0.01     der=0.0 -> 0.3
+                @-0.78    der=0.0:
+                  SPLINE coordinate="minecraft:overworld/ridges_folded"
+                    @0.19999999 der=0.0 -> 0.0
+                    @0.44999996 der=0.0 -> 0.0
+                    @1.0      der=0.0:
+                      SPLINE coordinate="minecraft:overworld/ridges"
+                        @-0.01    der=0.0 -> 0.315
+                        @0.01     der=0.0 -> 0.15
+                @-0.5775  der=0.0:
+                  SPLINE coordinate="minecraft:overworld/ridges_folded"
+                    @0.19999999 der=0.0 -> 0.0
+                    @0.44999996 der=0.0 -> 0.0
+                    @1.0      der=0.0:
+                      SPLINE coordinate="minecraft:overworld/ridges"
+                        @-0.01    der=0.0 -> 0.315
+                        @0.01     der=0.0 -> 0.15
+                @-0.375   der=0.0 -> 0.0
+            @0.65     der=0.0:
+              SPLINE coordinate="minecraft:overworld/erosion"
+                @-1.0     der=0.0:
+                  SPLINE coordinate="minecraft:overworld/ridges_folded"
+                    @0.19999999 der=0.0 -> 0.0
+                    @0.44999996 der=0.0:
+                      SPLINE coordinate="minecraft:overworld/ridges"
+                        @-0.01    der=0.0 -> 0.63
+                        @0.01     der=0.0 -> 0.3
+                    @1.0      der=0.0:
+                      SPLINE coordinate="minecraft:overworld/ridges"
+                        @-0.01    der=0.0 -> 0.63
+                        @0.01     der=0.0 -> 0.3
+                @-0.78    der=0.0:
+                  SPLINE coordinate="minecraft:overworld/ridges_folded"
+                    @0.19999999 der=0.0 -> 0.0
+                    @0.44999996 der=0.0 -> 0.0
+                    @1.0      der=0.0:
+                      SPLINE coordinate="minecraft:overworld/ridges"
+                        @-0.01    der=0.0 -> 0.63
+                        @0.01     der=0.0 -> 0.3
+                @-0.5775  der=0.0:
+                  SPLINE coordinate="minecraft:overworld/ridges_folded"
+                    @0.19999999 der=0.0 -> 0.0
+                    @0.44999996 der=0.0 -> 0.0
+                    @1.0      der=0.0:
+                      SPLINE coordinate="minecraft:overworld/ridges"
+                        @-0.01    der=0.0 -> 0.63
+                        @0.01     der=0.0 -> 0.3
+                @-0.375   der=0.0 -> 0.0

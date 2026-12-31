@@ -40,6 +40,7 @@ public class ModBiomeModifications {
     public static void init() {
         addPlainsFeatures();
         addForestFeatures();
+        addMountainFeatures();
     }
 
     private static void addPlainsFeatures() {
@@ -95,5 +96,29 @@ public class ModBiomeModifications {
                 BiomeSelectors.includeByKey(biome),
                 GenerationStep.Decoration.VEGETAL_DECORATION,
                 placedFeature);
+    }
+
+    // --- Волна 12 (ЗАДАЧА А): водопады в горных биомах -------------------------
+
+    /**
+     * Водопад — не растительность, поэтому шаг {@code LOCAL_MODIFICATIONS}
+     * (как у ванильных озёр): вода ставится до флоры и не конфликтует с ней.
+     * Редкость — rarity_filter(6) в PF (водопад событие, не декор).
+     * Биомы-хозяева (ТЗ волны 12): windswept_*, meadow, grove, *_peaks, snowy_slopes.
+     */
+    private static void addMountainFeatures() {
+        BiomeModifications.addFeature(
+                BiomeSelectors.includeByKey(
+                        Biomes.WINDSWEPT_HILLS,
+                        Biomes.WINDSWEPT_GRAVELLY_HILLS,
+                        Biomes.WINDSWEPT_FOREST,
+                        Biomes.MEADOW,
+                        Biomes.GROVE,
+                        Biomes.SNOWY_SLOPES,
+                        Biomes.JAGGED_PEAKS,
+                        Biomes.FROZEN_PEAKS,
+                        Biomes.STONY_PEAKS),
+                GenerationStep.Decoration.LOCAL_MODIFICATIONS,
+                ModPlacedFeatures.WATERFALL_KEY);
     }
 }

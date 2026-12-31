@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 5826319,
+    "separation": 16,
+    "spacing": 34
+  },
+  "structures": [
+    {
+      "structure": "betterbiomes:volcano",
+      "weight": 1
+    }
+  ]
+}

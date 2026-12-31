@@ -107,6 +107,8 @@ public class ModPlacedFeatures {
     public static final ResourceKey<PlacedFeature> PATCH_ALLIUM_FOREST_KEY = placedKey("patch_allium_forest");
     public static final ResourceKey<PlacedFeature> PATCH_PLAINS_BUSH_PLAINS_KEY = placedKey("patch_plains_bush_plains");
     public static final ResourceKey<PlacedFeature> PATCH_PLAINS_BUSH_FOREST_KEY = placedKey("patch_plains_bush_forest");
+    // Волна 12 (ЗАДАЧА А): водопады — один PF, биомы отбирает ModBiomeModifications
+    public static final ResourceKey<PlacedFeature> WATERFALL_KEY = placedKey("waterfall");
 
     // ---------------------------------------------------------------------
     // In-code placed feature definitions (direct holders)
@@ -237,6 +239,22 @@ public class ModPlacedFeatures {
             ModConfiguredFeatures.PATCH_PLAINS_BUSH, rarePatchPlacement(4, 2));
     public static final Holder<PlacedFeature> PATCH_PLAINS_BUSH_FOREST = placed(
             ModConfiguredFeatures.PATCH_PLAINS_BUSH, rarePatchPlacement(5, 2));
+
+    // --- Волна 12 (ЗАДАЧА А): водопады ----------------------------------------
+
+    /**
+     * Водопад — событие, а не декор: rarity_filter(6) + in_square + heightmap
+     * WORLD_SURFACE_WG + biome-фильтр. Горные биомы навешивает
+     * {@link ModBiomeModifications#addMountainFeatures()}. Тот же расклад обязан
+     * быть в JSON PF {@code waterfall.json} (1:1).
+     */
+    public static final Holder<PlacedFeature> WATERFALL = placed(
+            ModConfiguredFeatures.WATERFALL,
+            List.of(
+                    RarityFilter.onAverageOnceEvery(6),
+                    InSquarePlacement.spread(),
+                    HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
+                    BiomeFilter.biome()));
 
     // ---------------------------------------------------------------------
     // Helpers
